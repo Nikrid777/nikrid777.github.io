@@ -10277,24 +10277,6 @@
     "image": "covers/GA4TLV-8fPQ.webp"
   },
   {
-    "id": 906,
-    "videoId": "h4LbGrfUjJA",
-    "yadiskPath": "disk:/NikridRadio/h4LbGrfUjJA.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/GNus5yAwc2-qhw",
-    "title": "DEAD BLONDE - снег растаял на плечах (slowed)",
-    "artist": "Музыка для души",
-    "duration": "2:42",
-    "seconds": 162,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/h4LbGrfUjJA.webp"
-  },
-  {
     "id": 908,
     "videoId": "bn4yg5lLD-s",
     "yadiskPath": "disk:/NikridRadio/bn4yg5lLD-s.webm",
@@ -10378,8 +10360,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/JJC6N76DG38.webp"
@@ -10432,8 +10414,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/RkU4OxnOLds.webp"
@@ -10468,8 +10450,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/DTFWjsaf9sQ.webp"
@@ -10491,24 +10473,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/ZGJ4DmtOLE0.webp"
-  },
-  {
-    "id": 920,
-    "videoId": "eA4_E4Qvsw0",
-    "yadiskPath": "disk:/NikridRadio/eA4_E4Qvsw0.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/Ch_n-O4CTkJ9Pw",
-    "title": "Кайф ты поймала",
-    "artist": "Konfuz",
-    "duration": "2:31",
-    "seconds": 151,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/eA4_E4Qvsw0.webp"
   },
   {
     "id": 921,
@@ -11105,24 +11069,6 @@
     "image": "covers/38NiFWq5eeQ.webp"
   },
   {
-    "id": 963,
-    "videoId": "QJV9d2reroQ",
-    "yadiskPath": "disk:/NikridRadio/QJV9d2reroQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/0w3KzjnYrbOmuQ",
-    "title": "Lost",
-    "artist": "Lost Sky",
-    "duration": "2:38",
-    "seconds": 158,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/QJV9d2reroQ.webp"
-  },
-  {
     "id": 964,
     "videoId": "mSZQj4-yF88",
     "yadiskPath": "disk:/NikridRadio/mSZQj4-yF88.webm",
@@ -11494,29 +11440,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/DK6IRG4CAbw.webp"
-  },
-  {
-    "id": 988,
-    "videoId": "QqccaHauSKQ",
-    "yadiskPath": "disk:/NikridRadio/QqccaHauSKQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/yxlzEuld0XpiUg",
-    "title": "Nevada (feat. Cozi Zuehlsdorff)",
-    "artist": "Vicetone",
-    "duration": "3:29",
-    "seconds": 209,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/QqccaHauSKQ.webp"
   },
   {
     "id": 989,
@@ -11663,24 +11591,6 @@
     "image": "covers/Ylf6_z4EHWw.webp"
   },
   {
-    "id": 1000,
-    "videoId": "5Fv19KVVya8",
-    "yadiskPath": "disk:/NikridRadio/5Fv19KVVya8.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/jCCxcv05cXA_bg",
-    "title": "ПЛАКАЛА",
-    "artist": "KAZKA",
-    "duration": "3:49",
-    "seconds": 229,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/5Fv19KVVya8.webp"
-  },
-  {
     "id": 1001,
     "videoId": "XXEFaMlOIhE",
     "yadiskPath": "disk:/NikridRadio/XXEFaMlOIhE.webm",
@@ -11746,8 +11656,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/_p2yXN_b8nc.webp"
@@ -11787,24 +11697,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/lxcNcYv7Uy4.webp"
-  },
-  {
-    "id": 1008,
-    "videoId": "30cEcSNNTQ8",
-    "yadiskPath": "disk:/NikridRadio/30cEcSNNTQ8.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/pPo8ggsm6VdAtg",
-    "title": "Jennifer Lopez - On The Floor / Orange Choreography/ Dance cover",
-    "artist": "Trang Delly's Dance Class",
-    "duration": "1:13",
-    "seconds": 73,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/30cEcSNNTQ8.webp"
   },
   {
     "id": 1009,
@@ -11890,8 +11782,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/wrsyi5L6pF8.webp"
@@ -11987,24 +11879,6 @@
     "image": "covers/hyeohlx-uiA.webp"
   },
   {
-    "id": 1021,
-    "videoId": "JnzX6GehAJM",
-    "yadiskPath": "disk:/NikridRadio/JnzX6GehAJM.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/7sTBYSdNR_CPvw",
-    "title": "UNBREAKABLE - Slowed",
-    "artist": "CRXSXDE",
-    "duration": "2:01",
-    "seconds": 121,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/JnzX6GehAJM.webp"
-  },
-  {
     "id": 1022,
     "videoId": "EK2pquWAFqY",
     "yadiskPath": "disk:/NikridRadio/EK2pquWAFqY.webm",
@@ -12021,24 +11895,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/EK2pquWAFqY.webp"
-  },
-  {
-    "id": 1023,
-    "videoId": "f5hos5VOsbs",
-    "yadiskPath": "disk:/NikridRadio/f5hos5VOsbs.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/ezKZyPXufowgrg",
-    "title": "DE PSYCOSE (Mega Slowed)",
-    "artist": "WEXWHVT",
-    "duration": "2:14",
-    "seconds": 134,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/f5hos5VOsbs.webp"
   },
   {
     "id": 1024,
@@ -12304,29 +12160,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/c_32S4G6SXo.webp"
-  },
-  {
-    "id": 1041,
-    "videoId": "VALFc3NLQwQ",
-    "yadiskPath": "disk:/NikridRadio/VALFc3NLQwQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/WOTiJUJJW7wWWg",
-    "title": "MOCNO - pompa (over slowed)",
-    "artist": "MOCNO",
-    "duration": "2:26",
-    "seconds": 146,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/VALFc3NLQwQ.webp"
   },
   {
     "id": 1042,
@@ -12358,8 +12196,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/8Cm-jUYrQvM.webp"
@@ -12502,8 +12340,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/33JPTqHPUWo.webp"
@@ -12538,29 +12376,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/cB3k47iveJQ.webp"
-  },
-  {
-    "id": 1055,
-    "videoId": "5ygSu48sj4A",
-    "yadiskPath": "disk:/NikridRadio/5ygSu48sj4A.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/80h3iqJbJZVQyg",
-    "title": "SIREN - Extremely Slowed",
-    "artist": "eiby",
-    "duration": "2:45",
-    "seconds": 165,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/5ygSu48sj4A.webp"
   },
   {
     "id": 1056,
@@ -12887,24 +12707,6 @@
     "image": "covers/4UiD-Il4pMU.webp"
   },
   {
-    "id": 1076,
-    "videoId": "24cGjgCnoFk",
-    "yadiskPath": "disk:/NikridRadio/24cGjgCnoFk.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/HD4rxKdxBb-hGQ",
-    "title": "saraunh0ly - wutiwant (Slowed)",
-    "artist": "Egoix",
-    "duration": "2:46",
-    "seconds": 166,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/24cGjgCnoFk.webp"
-  },
-  {
     "id": 1077,
     "videoId": "HFWBhdd7FVg",
     "yadiskPath": "disk:/NikridRadio/HFWBhdd7FVg.webm",
@@ -12975,24 +12777,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/USzgrs00vNk.webp"
-  },
-  {
-    "id": 1081,
-    "videoId": "nD_JDUqBkGk",
-    "yadiskPath": "disk:/NikridRadio/nD_JDUqBkGk.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/CYH5pomIpJKmAA",
-    "title": "STRIKE BACK FUNK (Slowed + Chara)",
-    "artist": "Winter",
-    "duration": "1:41",
-    "seconds": 101,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/nD_JDUqBkGk.webp"
   },
   {
     "id": 1082,
@@ -13137,24 +12921,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/i7LJrSAB6WI.webp"
-  },
-  {
-    "id": 1090,
-    "videoId": "n4ypuVm3TH0",
-    "yadiskPath": "disk:/NikridRadio/n4ypuVm3TH0.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/FrjWfX1o4VuaTQ",
-    "title": "𝘿𝙚𝙢𝙤𝙣𝙞𝙙𝙖𝙙𝙚 - 𝙎𝙓𝙄𝘿 | 𝙏𝙞𝙠𝙩𝙤𝙠 𝙚𝙙𝙞𝙩 𝙭 𝙂𝙤𝙟𝙤 𝙎𝙖𝙩𝙤𝙧𝙪",
-    "artist": "CHILTHX",
-    "duration": "1:35",
-    "seconds": 95,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/n4ypuVm3TH0.webp"
   },
   {
     "id": 1091,
@@ -13319,24 +13085,6 @@
     "image": "covers/o9zRQijCN5w.webp"
   },
   {
-    "id": 1101,
-    "videoId": "mWKDZRJWdF4",
-    "yadiskPath": "disk:/NikridRadio/mWKDZRJWdF4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/s-Lyx3tDtsXo6Q",
-    "title": "Everything Black (feat. Mike Taylor)",
-    "artist": "Unlike Pluto",
-    "duration": "3:49",
-    "seconds": 229,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/mWKDZRJWdF4.webp"
-  },
-  {
     "id": 1102,
     "videoId": "wxCsQsKn7O8",
     "yadiskPath": "disk:/NikridRadio/wxCsQsKn7O8.webm",
@@ -13479,24 +13227,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/3qW9dOlyAfc.webp"
-  },
-  {
-    "id": 1110,
-    "videoId": "L4C2tF4YzFU",
-    "yadiskPath": "disk:/NikridRadio/L4C2tF4YzFU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/6av3C4hQAJHO_w",
-    "title": "What Do You Believe In? (Official Video)",
-    "artist": "Rag'n'Bone Man",
-    "duration": "3:24",
-    "seconds": 204,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/L4C2tF4YzFU.webp"
   },
   {
     "id": 1111,
@@ -14001,5 +13731,455 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/PF5TINj8jdw.webp"
+  },
+  {
+    "id": 1139,
+    "videoId": "hkK6a2tx9ww",
+    "yadiskPath": "disk:/NikridRadio/hkK6a2tx9ww.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/bqhh0riZFPpxQQ",
+    "title": "CRXSXDE - BREAK IT TEKK (Super Slowed)",
+    "artist": "CRXSXDE",
+    "duration": "2:31",
+    "seconds": 151,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/hkK6a2tx9ww.webp"
+  },
+  {
+    "id": 1140,
+    "videoId": "8i1HqVArTp0",
+    "yadiskPath": "disk:/NikridRadio/8i1HqVArTp0.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/N4kFx8CtOopJZg",
+    "title": "Hurt (Official Music Video)",
+    "artist": "2hollis",
+    "duration": "3:15",
+    "seconds": 195,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/8i1HqVArTp0.webp"
+  },
+  {
+    "id": 1141,
+    "videoId": "fxgvbUBx6UM",
+    "yadiskPath": "disk:/NikridRadio/fxgvbUBx6UM.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/QprR0qZES-p6zw",
+    "title": "I WANT U",
+    "artist": "DAEGHO",
+    "duration": "2:51",
+    "seconds": 171,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/fxgvbUBx6UM.webp"
+  },
+  {
+    "id": 1142,
+    "videoId": "NO6MOoSItuc",
+    "yadiskPath": "disk:/NikridRadio/NO6MOoSItuc.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/40MbUCxmBcARMg",
+    "title": "archangel (Ultra Slowed)",
+    "artist": "DJ Anemia, Crier, sixnite",
+    "duration": "3:07",
+    "seconds": 187,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/NO6MOoSItuc.webp"
+  },
+  {
+    "id": 1143,
+    "videoId": "6Ro7NubzE9A",
+    "yadiskPath": "disk:/NikridRadio/6Ro7NubzE9A.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/D31eFPJVpCjz4w",
+    "title": "1-800",
+    "artist": "​bbno$, Ironmouse",
+    "duration": "3:28",
+    "seconds": 208,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/6Ro7NubzE9A.webp"
+  },
+  {
+    "id": 1144,
+    "videoId": "3X2TE2tjIf8",
+    "yadiskPath": "disk:/NikridRadio/3X2TE2tjIf8.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/Xz7pNMhRInQApw",
+    "title": "gold",
+    "artist": "2hollis",
+    "duration": "2:08",
+    "seconds": 128,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/3X2TE2tjIf8.webp"
+  },
+  {
+    "id": 1145,
+    "videoId": "vi72_ggUCHU",
+    "yadiskPath": "disk:/NikridRadio/vi72_ggUCHU.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/22OdsDC7Kc168A",
+    "title": "KEEP UP",
+    "artist": "Odetari",
+    "duration": "2:16",
+    "seconds": 136,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/vi72_ggUCHU.webp"
+  },
+  {
+    "id": 1146,
+    "videoId": "M3S9AczaI4U",
+    "yadiskPath": "disk:/NikridRadio/M3S9AczaI4U.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/H3iF5dqw4lpIDA",
+    "title": "where's my head at _",
+    "artist": "Basement Jaxx, 100 gecs",
+    "duration": "2:33",
+    "seconds": 153,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/M3S9AczaI4U.webp"
+  },
+  {
+    "id": 1147,
+    "videoId": "SMIQbo-61P4",
+    "yadiskPath": "disk:/NikridRadio/SMIQbo-61P4.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/RXkKIHB84RFHOA",
+    "title": "2hollis - safety (official video)",
+    "artist": "2hollis",
+    "duration": "2:33",
+    "seconds": 153,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/SMIQbo-61P4.webp"
+  },
+  {
+    "id": 1148,
+    "videoId": "qERcLd-wIhg",
+    "yadiskPath": "disk:/NikridRadio/qERcLd-wIhg.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/K3ZuU43cEnZ37A",
+    "title": "John Belaya - \"NICOTEEN\" OFFICIAL VERSION",
+    "artist": "StrictlyHits",
+    "duration": "2:38",
+    "seconds": 158,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/qERcLd-wIhg.webp"
+  },
+  {
+    "id": 1149,
+    "videoId": "XhEX271F-ZM",
+    "yadiskPath": "disk:/NikridRadio/XhEX271F-ZM.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/SCeQljrvzz_EOg",
+    "title": "𝙋𝙊𝙎𝙏𝙀𝙍 𝘽𝙊𝙔 - 𝟮𝙃𝙊𝙇𝙇𝙄𝙎 𝙓 𝙕𝘼𝙉𝙄 (𝙎𝙇𝙊𝙒𝙀𝘿 - 𝙑𝙀𝙍𝙎𝙄𝙊́𝙉 𝙏𝙄𝙆𝙏𝙊𝙆)",
+    "artist": "jk_lee",
+    "duration": "2:39",
+    "seconds": 159,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/XhEX271F-ZM.webp"
+  },
+  {
+    "id": 1150,
+    "videoId": "HhQNzo2iTN4",
+    "yadiskPath": "disk:/NikridRadio/HhQNzo2iTN4.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/2ufKiWAcKL0Xuw",
+    "title": "Dead Inside (Shoulder Meme Compilation)",
+    "artist": "АДЛИН",
+    "duration": "2:06",
+    "seconds": 126,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/HhQNzo2iTN4.webp"
+  },
+  {
+    "id": 1151,
+    "videoId": "LJS_aEiH5vg",
+    "yadiskPath": "disk:/NikridRadio/LJS_aEiH5vg.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/jzNusdIx3KzcsQ",
+    "title": "DEADLY VERSES",
+    "artist": "SHADXWBXRN, Kordhell",
+    "duration": "2:23",
+    "seconds": 143,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/LJS_aEiH5vg.webp"
+  },
+  {
+    "id": 1152,
+    "videoId": "CjnFzPhM72I",
+    "yadiskPath": "disk:/NikridRadio/CjnFzPhM72I.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/E_g51r6kV8rEzw",
+    "title": "flash (official video)",
+    "artist": "2hollis",
+    "duration": "3:14",
+    "seconds": 194,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/CjnFzPhM72I.webp"
+  },
+  {
+    "id": 1153,
+    "videoId": "yycVNcishrE",
+    "yadiskPath": "disk:/NikridRadio/yycVNcishrE.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/W1MaRk5gJnoQjQ",
+    "title": "FΛSHION (Slow)",
+    "artist": "Britney Manson",
+    "duration": "2:27",
+    "seconds": 147,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/yycVNcishrE.webp"
+  },
+  {
+    "id": 1154,
+    "videoId": "To2R0wCssFo",
+    "yadiskPath": "disk:/NikridRadio/To2R0wCssFo.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/BGWzp9Qm7oAI5w",
+    "title": "BLUFF (Super Slowed)",
+    "artist": "DJ Javi26, SASORIIXPP",
+    "duration": "2:00",
+    "seconds": 120,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/To2R0wCssFo.webp"
+  },
+  {
+    "id": 1155,
+    "videoId": "wfj26-cQkx8",
+    "yadiskPath": "disk:/NikridRadio/wfj26-cQkx8.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/tB6TMyetOSgbPg",
+    "title": "FORFEIT",
+    "artist": "2hollis",
+    "duration": "2:57",
+    "seconds": 177,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/wfj26-cQkx8.webp"
+  },
+  {
+    "id": 1156,
+    "videoId": "dpxi15qkJCw",
+    "yadiskPath": "disk:/NikridRadio/dpxi15qkJCw.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/Q0BpDzhTWkHP_g",
+    "title": "Castles (Slowed)",
+    "artist": "RAIZHELL",
+    "duration": "2:35",
+    "seconds": 155,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/dpxi15qkJCw.webp"
+  },
+  {
+    "id": 1157,
+    "videoId": "TRMzthexxa4",
+    "yadiskPath": "disk:/NikridRadio/TRMzthexxa4.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/P3FPrX9XjEvuYw",
+    "title": "beton (Slowed)",
+    "artist": "MOCNO",
+    "duration": "3:06",
+    "seconds": 186,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/TRMzthexxa4.webp"
+  },
+  {
+    "id": 1158,
+    "videoId": "JGz9LoTuAJE",
+    "yadiskPath": "disk:/NikridRadio/JGz9LoTuAJE.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/aZsdam1Dt1gezQ",
+    "title": "NO SLEEPING CITY JUMPSTYLE - ( Super Slowed ) X Shantae",
+    "artist": "HunterCdk 🎼",
+    "duration": "2:52",
+    "seconds": 172,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/JGz9LoTuAJE.webp"
+  },
+  {
+    "id": 1159,
+    "videoId": "qs_y20AKtH0",
+    "yadiskPath": "disk:/NikridRadio/qs_y20AKtH0.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/mcetDseynKNRUA",
+    "title": "interruptor (Super Slowed)",
+    "artist": "zero pill",
+    "duration": "1:41",
+    "seconds": 101,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/qs_y20AKtH0.webp"
+  },
+  {
+    "id": 1160,
+    "videoId": "QW08L1t3cCw",
+    "yadiskPath": "disk:/NikridRadio/QW08L1t3cCw.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/MiwkUz9-lTeYlg",
+    "title": "RITMO DO TAMBOR",
+    "artist": "DYGO, Nulteex",
+    "duration": "1:30",
+    "seconds": 90,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/QW08L1t3cCw.webp"
+  },
+  {
+    "id": 1161,
+    "videoId": "XLNX0Sw4IAw",
+    "yadiskPath": "disk:/NikridRadio/XLNX0Sw4IAw.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/9b8stPt5xa5lEw",
+    "title": "party addict",
+    "artist": "KOJO, kets4eki, Nosgov",
+    "duration": "1:59",
+    "seconds": 119,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/XLNX0Sw4IAw.webp"
+  },
+  {
+    "id": 1162,
+    "videoId": "rDRintYBteo",
+    "yadiskPath": "disk:/NikridRadio/rDRintYBteo.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/tCgTbAIkv0QhCg",
+    "title": "all 2s",
+    "artist": "2hollis",
+    "duration": "2:48",
+    "seconds": 168,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/rDRintYBteo.webp"
+  },
+  {
+    "id": 1163,
+    "videoId": "QgyW9qjgIf4",
+    "yadiskPath": "disk:/NikridRadio/QgyW9qjgIf4.webm",
+    "yadiskPublicUrl": "https://yadi.sk/d/AWYjECM8UYmquw",
+    "title": "Dancing with your eyes closed",
+    "artist": "Jane Remover",
+    "duration": "3:55",
+    "seconds": 235,
+    "moods": [
+      "Весёлая"
+    ],
+    "source": "wave",
+    "liked": false,
+    "inYtmLiked": false,
+    "playlistOrder": null,
+    "image": "covers/QgyW9qjgIf4.webp"
   }
 ]
