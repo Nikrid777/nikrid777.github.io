@@ -10367,42 +10367,6 @@
     "image": "covers/sGniYTO0WmM.webp"
   },
   {
-    "id": 964,
-    "videoId": "mSZQj4-yF88",
-    "yadiskPath": "disk:/NikridRadio/mSZQj4-yF88.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/tw418Peg1OiarA",
-    "title": "MONTAGEM MARTELO (Slowed)",
-    "artist": "0to8",
-    "duration": "2:02",
-    "seconds": 122,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/mSZQj4-yF88.webp"
-  },
-  {
-    "id": 965,
-    "videoId": "bfgStrRLPdU",
-    "yadiskPath": "disk:/NikridRadio/bfgStrRLPdU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/pLMsmGqxtzhSFA",
-    "title": "Night Drive (Slowed + Reverb)",
-    "artist": "Wilee",
-    "duration": "2:18",
-    "seconds": 138,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/bfgStrRLPdU.webp"
-  },
-  {
     "id": 967,
     "videoId": "EGuKqwhV9TE",
     "yadiskPath": "disk:/NikridRadio/EGuKqwhV9TE.webm",
@@ -10414,8 +10378,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/EGuKqwhV9TE.webp"
@@ -10432,47 +10396,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/SfwnmGz3Vy8.webp"
-  },
-  {
-    "id": 972,
-    "videoId": "D1RxYp2ee-I",
-    "yadiskPath": "disk:/NikridRadio/D1RxYp2ee-I.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/Gj7gxC4y-_cyvQ",
-    "title": "Stay High x Black Out Days (MEDUN Remix)",
-    "artist": "MEDUN",
-    "duration": "2:04",
-    "seconds": 124,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/D1RxYp2ee-I.webp"
-  },
-  {
-    "id": 975,
-    "videoId": "Czxhxw-76PY",
-    "yadiskPath": "disk:/NikridRadio/Czxhxw-76PY.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/v8eVv_xx9LPIJQ",
-    "title": "KIL KROOK - ghoul",
-    "artist": "KIL KROOK",
-    "duration": "2:17",
-    "seconds": 137,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/Czxhxw-76PY.webp"
   },
   {
     "id": 977,
