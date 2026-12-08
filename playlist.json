@@ -10385,24 +10385,6 @@
     "image": "covers/SfwnmGz3Vy8.webp"
   },
   {
-    "id": 977,
-    "videoId": "lIQatszfyVY",
-    "yadiskPath": "disk:/NikridRadio/lIQatszfyVY.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/anwdBYOSnlB1Qw",
-    "title": "Shootin Stars",
-    "artist": "DDark, Aero Chord",
-    "duration": "4:03",
-    "seconds": 243,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/lIQatszfyVY.webp"
-  },
-  {
     "id": 978,
     "videoId": "GWeSItO56Zc",
     "yadiskPath": "disk:/NikridRadio/GWeSItO56Zc.webm",
@@ -10432,83 +10414,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/cj8_g8_dodM.webp"
-  },
-  {
-    "id": 980,
-    "videoId": "Rj4RfirEoQQ",
-    "yadiskPath": "disk:/NikridRadio/Rj4RfirEoQQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/8Bm9knFvkvyJ3A",
-    "title": "MURDER IN MY MIND",
-    "artist": "Kordhell",
-    "duration": "2:25",
-    "seconds": 145,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/Rj4RfirEoQQ.webp"
-  },
-  {
-    "id": 981,
-    "videoId": "3Ax6-0QpMB8",
-    "yadiskPath": "disk:/NikridRadio/3Ax6-0QpMB8.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/k_ujBltlTVT50w",
-    "title": "Broken Ones",
-    "artist": "Felix Lean, Anna Cotter",
-    "duration": "3:03",
-    "seconds": 183,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/3Ax6-0QpMB8.webp"
-  },
-  {
-    "id": 983,
-    "videoId": "rjAsnOI-Qbo",
-    "yadiskPath": "disk:/NikridRadio/rjAsnOI-Qbo.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/gm_z_zkTeuNGjg",
-    "title": "Rise Up",
-    "artist": "TheFatRat, Syrex",
-    "duration": "2:50",
-    "seconds": 170,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/rjAsnOI-Qbo.webp"
-  },
-  {
-    "id": 985,
-    "videoId": "mD0Wp1XH6Xk",
-    "yadiskPath": "disk:/NikridRadio/mD0Wp1XH6Xk.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/5XeVZl_BF2K2xA",
-    "title": "SLAVA FUNK x ASTA (Slowed & Reverb)",
-    "artist": "Ronin",
-    "duration": "2:12",
-    "seconds": 132,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/mD0Wp1XH6Xk.webp"
   },
   {
     "id": 987,
@@ -10527,114 +10437,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/DK6IRG4CAbw.webp"
-  },
-  {
-    "id": 989,
-    "videoId": "KoRbiSWyRRw",
-    "yadiskPath": "disk:/NikridRadio/KoRbiSWyRRw.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/PQGQIvITNv12Nw",
-    "title": "Vold - FINAL BOSS ENTRANCE FUNK (Slowed & Reverb)",
-    "artist": "Vold",
-    "duration": "3:24",
-    "seconds": 204,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/KoRbiSWyRRw.webp"
-  },
-  {
-    "id": 991,
-    "videoId": "av12WhHbaOw",
-    "yadiskPath": "disk:/NikridRadio/av12WhHbaOw.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/v4Gbvf_4d6pBBQ",
-    "title": "Green Apelsin - Колыбельная",
-    "artist": "Green Apelsin",
-    "duration": "2:59",
-    "seconds": 179,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/av12WhHbaOw.webp"
-  },
-  {
-    "id": 996,
-    "videoId": "kD4AHcSa_Ok",
-    "yadiskPath": "disk:/NikridRadio/kD4AHcSa_Ok.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/r_Js0kLHJ-ttHg",
-    "title": "@Yaelokre — Harpy Hare | КАВЕР НА РУССКОМ ❗️ СЛУШАЙТЕ НА ВСЕХ МУЗ.СЕРВИСАХ",
-    "artist": "TRISHA",
-    "duration": "3:14",
-    "seconds": 194,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/kD4AHcSa_Ok.webp"
-  },
-  {
-    "id": 1001,
-    "videoId": "XXEFaMlOIhE",
-    "yadiskPath": "disk:/NikridRadio/XXEFaMlOIhE.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/tIkj2GO-UwvP3w",
-    "title": "TANIN JAZZ - ВИРТУАЛЬНАЯ ЛЮБОВЬ - Я знаю твой телефон, но никогда не позвоню (Official Video)",
-    "artist": "Tanin Jazz",
-    "duration": "2:15",
-    "seconds": 135,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/XXEFaMlOIhE.webp"
-  },
-  {
-    "id": 1002,
-    "videoId": "JGQLSObiTEQ",
-    "yadiskPath": "disk:/NikridRadio/JGQLSObiTEQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/WM2DkpaUOvASYQ",
-    "title": "Trymai",
-    "artist": "Христина Соловій",
-    "duration": "3:28",
-    "seconds": 208,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/JGQLSObiTEQ.webp"
-  },
-  {
-    "id": 1003,
-    "videoId": "WdnzK1dB7zE",
-    "yadiskPath": "disk:/NikridRadio/WdnzK1dB7zE.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/oA7frjx_XcTG2Q",
-    "title": "ElyOtto - SugarCrash! (Bemax Remix) I Viral Tik Tok Challenge",
-    "artist": "Bemax",
-    "duration": "1:38",
-    "seconds": 98,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/WdnzK1dB7zE.webp"
   },
   {
     "id": 1004,
@@ -10673,42 +10475,6 @@
     "image": "covers/ZLdT0PltaIA.webp"
   },
   {
-    "id": 1006,
-    "videoId": "lxcNcYv7Uy4",
-    "yadiskPath": "disk:/NikridRadio/lxcNcYv7Uy4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/plXHi4dtlAJKGg",
-    "title": "Кто ты?",
-    "artist": "Gradusy",
-    "duration": "3:36",
-    "seconds": 216,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/lxcNcYv7Uy4.webp"
-  },
-  {
-    "id": 1009,
-    "videoId": "HRDrARM8UF0",
-    "yadiskPath": "disk:/NikridRadio/HRDrARM8UF0.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/F3RI6xhUrnFRVw",
-    "title": "Дай огня",
-    "artist": "Тони Раут",
-    "duration": "3:20",
-    "seconds": 200,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/HRDrARM8UF0.webp"
-  },
-  {
     "id": 1014,
     "videoId": "wrsyi5L6pF8",
     "yadiskPath": "disk:/NikridRadio/wrsyi5L6pF8.webm",
@@ -10727,78 +10493,6 @@
     "image": "covers/wrsyi5L6pF8.webp"
   },
   {
-    "id": 1015,
-    "videoId": "eiNDidFVXxc",
-    "yadiskPath": "disk:/NikridRadio/eiNDidFVXxc.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/CotnFiZDgvc6Wg",
-    "title": "ELA VIRA MORTAL [ Versión Slowed ] \\\\\\ part 2////",
-    "artist": "VE_04",
-    "duration": "2:49",
-    "seconds": 169,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/eiNDidFVXxc.webp"
-  },
-  {
-    "id": 1019,
-    "videoId": "otnvGTnJQiw",
-    "yadiskPath": "disk:/NikridRadio/otnvGTnJQiw.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/kXxzURayrGfpQw",
-    "title": "FUNK SIGILO (SLOWED)",
-    "artist": "h6itam",
-    "duration": "1:44",
-    "seconds": 104,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/otnvGTnJQiw.webp"
-  },
-  {
-    "id": 1020,
-    "videoId": "hyeohlx-uiA",
-    "yadiskPath": "disk:/NikridRadio/hyeohlx-uiA.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/hCC8kotxFqzdHg",
-    "title": "Ashwalker - Super Slowed",
-    "artist": "PINKY SMASH",
-    "duration": "2:33",
-    "seconds": 153,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/hyeohlx-uiA.webp"
-  },
-  {
-    "id": 1022,
-    "videoId": "EK2pquWAFqY",
-    "yadiskPath": "disk:/NikridRadio/EK2pquWAFqY.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/e-QmgAk0yJEDfA",
-    "title": "forgotten (slowed) - trusteki, ravyn, winter",
-    "artist": "trusteki, RAVYN, winter",
-    "duration": "1:45",
-    "seconds": 105,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/EK2pquWAFqY.webp"
-  },
-  {
     "id": 1024,
     "videoId": "4dq4QR16XKc",
     "yadiskPath": "disk:/NikridRadio/4dq4QR16XKc.webm",
@@ -10810,29 +10504,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/4dq4QR16XKc.webp"
-  },
-  {
-    "id": 1025,
-    "videoId": "jJL6Qq5ALb4",
-    "yadiskPath": "disk:/NikridRadio/jJL6Qq5ALb4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/9Q3agHUuuGCHzA",
-    "title": "fennecxx, DJ ALEX - SPOOKY (Super Slowed)",
-    "artist": "fennecxx",
-    "duration": "2:01",
-    "seconds": 121,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/jJL6Qq5ALb4.webp"
   },
   {
     "id": 1028,
@@ -10853,24 +10529,6 @@
     "image": "covers/BlBTb_8MjeY.webp"
   },
   {
-    "id": 1032,
-    "videoId": "Eq7_8IaI79U",
-    "yadiskPath": "disk:/NikridRadio/Eq7_8IaI79U.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/NmRGmYYM7IEtFQ",
-    "title": "✻H+3+ЯД✻7luCJIo0T6... (second drop + super slowed)",
-    "artist": "vyrval",
-    "duration": "1:21",
-    "seconds": 81,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/Eq7_8IaI79U.webp"
-  },
-  {
     "id": 1033,
     "videoId": "JaBW9bhfaRU",
     "yadiskPath": "disk:/NikridRadio/JaBW9bhfaRU.webm",
@@ -10882,8 +10540,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/JaBW9bhfaRU.webp"
@@ -10900,65 +10558,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/ZSMMjA0XXHQ.webp"
-  },
-  {
-    "id": 1036,
-    "videoId": "gWmBY3qva_s",
-    "yadiskPath": "disk:/NikridRadio/gWmBY3qva_s.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/gUBpB5SD6H0_ow",
-    "title": "NEON JUMP (SUPER SLOWED + REVERB)",
-    "artist": "Phonk Killer, PHOROMANE, Faberlique",
-    "duration": "2:36",
-    "seconds": 156,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/gWmBY3qva_s.webp"
-  },
-  {
-    "id": 1037,
-    "videoId": "x2NURVheyMA",
-    "yadiskPath": "disk:/NikridRadio/x2NURVheyMA.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/gXKTkxCkrPH8DQ",
-    "title": "EVOLUTION (Ultra Slowed)",
-    "artist": "Yvetzal",
-    "duration": "1:48",
-    "seconds": 108,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/x2NURVheyMA.webp"
-  },
-  {
-    "id": 1038,
-    "videoId": "Orvk4ElMZvU",
-    "yadiskPath": "disk:/NikridRadio/Orvk4ElMZvU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/j_5gQeyy25IF8w",
-    "title": "envy (slowed)",
-    "artist": "slxughter",
-    "duration": "2:07",
-    "seconds": 127,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/Orvk4ElMZvU.webp"
   },
   {
     "id": 1040,
@@ -10979,24 +10583,6 @@
     "image": "covers/c_32S4G6SXo.webp"
   },
   {
-    "id": 1042,
-    "videoId": "zv0bSjlEWzo",
-    "yadiskPath": "disk:/NikridRadio/zv0bSjlEWzo.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/pxbEz-VNjEB3-A",
-    "title": "casanova (Super Slowed)",
-    "artist": "gunbaou",
-    "duration": "1:33",
-    "seconds": 93,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/zv0bSjlEWzo.webp"
-  },
-  {
     "id": 1043,
     "videoId": "8Cm-jUYrQvM",
     "yadiskPath": "disk:/NikridRadio/8Cm-jUYrQvM.webm",
@@ -11013,24 +10599,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/8Cm-jUYrQvM.webp"
-  },
-  {
-    "id": 1045,
-    "videoId": "qegcjZLTopI",
-    "yadiskPath": "disk:/NikridRadio/qegcjZLTopI.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/ArlqT2UnYKBgQg",
-    "title": "HU-HA (SLOWED)",
-    "artist": "LYKYOR",
-    "duration": "2:15",
-    "seconds": 135,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/qegcjZLTopI.webp"
   },
   {
     "id": 1046,
@@ -11051,24 +10619,6 @@
     "image": "covers/IMjSzjryliE.webp"
   },
   {
-    "id": 1051,
-    "videoId": "AdNChWivyYU",
-    "yadiskPath": "disk:/NikridRadio/AdNChWivyYU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/Dqk1YOJTrxodwg",
-    "title": "DEMÔNIO DE TESTOSTERONA (Sped Up)",
-    "artist": "MXCABRAZIL",
-    "duration": "1:19",
-    "seconds": 79,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/AdNChWivyYU.webp"
-  },
-  {
     "id": 1052,
     "videoId": "33JPTqHPUWo",
     "yadiskPath": "disk:/NikridRadio/33JPTqHPUWo.webm",
@@ -11087,24 +10637,6 @@
     "image": "covers/33JPTqHPUWo.webp"
   },
   {
-    "id": 1053,
-    "videoId": "svSHXVvLMR0",
-    "yadiskPath": "disk:/NikridRadio/svSHXVvLMR0.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/4FtW3rtRvESdBw",
-    "title": "graur - Domination (Slowed)",
-    "artist": "graur",
-    "duration": "2:19",
-    "seconds": 139,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/svSHXVvLMR0.webp"
-  },
-  {
     "id": 1054,
     "videoId": "cB3k47iveJQ",
     "yadiskPath": "disk:/NikridRadio/cB3k47iveJQ.webm",
@@ -11121,78 +10653,6 @@
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/cB3k47iveJQ.webp"
-  },
-  {
-    "id": 1056,
-    "videoId": "BCkiuZCrjUQ",
-    "yadiskPath": "disk:/NikridRadio/BCkiuZCrjUQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/Nmr3voxQicw2Zg",
-    "title": "EI DO SENSACIO! (Slowed Jumpstyle Remix) - princce, FR3ST",
-    "artist": "princce, FR3ST",
-    "duration": "2:10",
-    "seconds": 130,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/BCkiuZCrjUQ.webp"
-  },
-  {
-    "id": 1058,
-    "videoId": "DS0pnJxln3Q",
-    "yadiskPath": "disk:/NikridRadio/DS0pnJxln3Q.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/VxRzWeNtTseyCA",
-    "title": "al1en_jump (Sped Up)",
-    "artist": "Nxxkz",
-    "duration": "1:44",
-    "seconds": 104,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/DS0pnJxln3Q.webp"
-  },
-  {
-    "id": 1059,
-    "videoId": "w1aMmKyDGUI",
-    "yadiskPath": "disk:/NikridRadio/w1aMmKyDGUI.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/_55ENFA0hE21IQ",
-    "title": "MUEVELO",
-    "artist": "The Vibe Guide",
-    "duration": "1:29",
-    "seconds": 89,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/w1aMmKyDGUI.webp"
-  },
-  {
-    "id": 1060,
-    "videoId": "MlXekIvsQuQ",
-    "yadiskPath": "disk:/NikridRadio/MlXekIvsQuQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/wEZmeueppiZanA",
-    "title": "PINKY SMASH - LOST ASTRONAUT (SLOWED)",
-    "artist": "PINKY SMASH",
-    "duration": "3:04",
-    "seconds": 184,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/MlXekIvsQuQ.webp"
   },
   {
     "id": 1061,
