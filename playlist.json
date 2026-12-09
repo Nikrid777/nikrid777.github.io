@@ -10655,78 +10655,6 @@
     "image": "covers/cB3k47iveJQ.webp"
   },
   {
-    "id": 1061,
-    "videoId": "8n4S1-ctsZw",
-    "yadiskPath": "disk:/NikridRadio/8n4S1-ctsZw.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/yG16R7gIKIwG6w",
-    "title": "OFF MY FACE",
-    "artist": "Måneskin",
-    "duration": "2:32",
-    "seconds": 152,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/8n4S1-ctsZw.webp"
-  },
-  {
-    "id": 1062,
-    "videoId": "ix3-_FEIxZc",
-    "yadiskPath": "disk:/NikridRadio/ix3-_FEIxZc.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/NwpKnw8XBVlkAg",
-    "title": "Gojo Satoru (The Honored One) - VAI SENTAR - Dekux",
-    "artist": "n3rzsa",
-    "duration": "1:21",
-    "seconds": 81,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/ix3-_FEIxZc.webp"
-  },
-  {
-    "id": 1063,
-    "videoId": "E-IF1kJkHPk",
-    "yadiskPath": "disk:/NikridRadio/E-IF1kJkHPk.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/91i7YUaiVnHXpQ",
-    "title": "𝙋𝘼𝙇𝘼𝘿𝙄𝙉 – 𝟮𝙣𝙙𝙈𝙤𝙤𝙣𝙭, 𝘼𝙉𝙈𝘼𝙉𝙀 & 𝙃𝙀𝙍𝙈𝙄 𝙭 𝙇𝙤𝙧𝙙𝙨 𝙊𝙛 𝙏𝙝𝙚 𝙁𝙖𝙡𝙡𝙚𝙣",
-    "artist": "REGRESS",
-    "duration": "1:41",
-    "seconds": 101,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/E-IF1kJkHPk.webp"
-  },
-  {
-    "id": 1065,
-    "videoId": "6CqvgvLQpQU",
-    "yadiskPath": "disk:/NikridRadio/6CqvgvLQpQU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/jZLgsEY-RLBsHw",
-    "title": "What If Subaru’s Greed Route Had a Happy Ending? | Re:Zero Edit | MAELSTROM (Slowed)",
-    "artist": "Pyramide-Ae",
-    "duration": "2:04",
-    "seconds": 124,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/6CqvgvLQpQU.webp"
-  },
-  {
     "id": 1066,
     "videoId": "gnxUSWiilwI",
     "yadiskPath": "disk:/NikridRadio/gnxUSWiilwI.webm",
@@ -10756,8 +10684,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/NRZjDA5jbnE.webp"
@@ -10774,8 +10702,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/kUaKorVukQU.webp"
@@ -10792,173 +10720,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/7cdYkjUKp50.webp"
-  },
-  {
-    "id": 1071,
-    "videoId": "TJxeLP0VSPs",
-    "yadiskPath": "disk:/NikridRadio/TJxeLP0VSPs.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/h1dNUwuOilEq-A",
-    "title": "LXNGVX, DJ FKU, Skorde - PLUS VIBE ~ (SUPER SLOWED + REVERB) [BRAZILIAN PHONK]",
-    "artist": "𝙣𝙖𝙤𝙢𝙞",
-    "duration": "2:06",
-    "seconds": 126,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/TJxeLP0VSPs.webp"
-  },
-  {
-    "id": 1073,
-    "videoId": "p2cUQv4y0lg",
-    "yadiskPath": "disk:/NikridRadio/p2cUQv4y0lg.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/kuZlJL5L9Mz58A",
-    "title": "isq - PURSUIT (Ultra Slowed)",
-    "artist": "Zombix",
-    "duration": "3:12",
-    "seconds": 192,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/p2cUQv4y0lg.webp"
-  },
-  {
-    "id": 1075,
-    "videoId": "4UiD-Il4pMU",
-    "yadiskPath": "disk:/NikridRadio/4UiD-Il4pMU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/FpHZ6w681S_FZQ",
-    "title": "sexy and i know it - HARDTEKK",
-    "artist": "rizz",
-    "duration": "1:45",
-    "seconds": 105,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/4UiD-Il4pMU.webp"
-  },
-  {
-    "id": 1078,
-    "videoId": "pMQP7HZmu5c",
-    "yadiskPath": "disk:/NikridRadio/pMQP7HZmu5c.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/79GMummVTc6_fQ",
-    "title": "MONTAGEM CEINTA (Ultra Slowed)",
-    "artist": "Shrtex",
-    "duration": "1:50",
-    "seconds": 110,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/pMQP7HZmu5c.webp"
-  },
-  {
-    "id": 1079,
-    "videoId": "C8t8g-bOHN4",
-    "yadiskPath": "disk:/NikridRadio/C8t8g-bOHN4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/FA5x6VnA907Wqw",
-    "title": "Montagem do Batidão Viciante Hardstyle Remix (slow) Arlecchino |Genshin Impact",
-    "artist": "Nightcore 1244",
-    "duration": "1:41",
-    "seconds": 101,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/C8t8g-bOHN4.webp"
-  },
-  {
-    "id": 1080,
-    "videoId": "USzgrs00vNk",
-    "yadiskPath": "disk:/NikridRadio/USzgrs00vNk.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/SIaqvF1SvNefvA",
-    "title": "X-SLIDE x Shikoku - |Slowed| - [Chained Soldier Edit]",
-    "artist": "ejacest",
-    "duration": "1:42",
-    "seconds": 102,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/USzgrs00vNk.webp"
-  },
-  {
-    "id": 1082,
-    "videoId": "fBDkWSet9VU",
-    "yadiskPath": "disk:/NikridRadio/fBDkWSet9VU.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/dqhycscZ_Vjvbg",
-    "title": "𝙉𝙄𝙂𝙃𝙏𝙈𝘼𝙍𝙀 - 𝘿𝙅 𝙑𝙀𝙏𝘼3 (𝙎𝙐𝙋𝙀𝙍 𝙎𝙇𝙊𝙒𝙀𝘿) 𝙭 𝙎𝙐𝙆𝙐𝙉𝘼👑",
-    "artist": "D.G",
-    "duration": "1:42",
-    "seconds": 102,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/fBDkWSet9VU.webp"
-  },
-  {
-    "id": 1083,
-    "videoId": "8BfTWyKsa1s",
-    "yadiskPath": "disk:/NikridRadio/8BfTWyKsa1s.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/dgGMM1gdpffX1w",
-    "title": "PHOROMANE - VAPO VAPO ~ (SUPER SLOWED + REVERB) [BRAZILIAN PHONK]",
-    "artist": "𝙣𝙖𝙤𝙢𝙞",
-    "duration": "1:50",
-    "seconds": 110,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/8BfTWyKsa1s.webp"
-  },
-  {
-    "id": 1084,
-    "videoId": "MdOVBwXAGgw",
-    "yadiskPath": "disk:/NikridRadio/MdOVBwXAGgw.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/qqFdfkCep6TqYw",
-    "title": "slxughter - PRIDE (SPEED UP) X SUKUNA",
-    "artist": "Clips_edits",
-    "duration": "1:38",
-    "seconds": 98,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/MdOVBwXAGgw.webp"
   },
   {
     "id": 1085,
@@ -10972,8 +10738,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/l_LAqXDpzNE.webp"
@@ -10990,29 +10756,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/Uz8POJmcibA.webp"
-  },
-  {
-    "id": 1087,
-    "videoId": "4PUwwrLv42g",
-    "yadiskPath": "disk:/NikridRadio/4PUwwrLv42g.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/VVIkUu-lxS3_Gg",
-    "title": "A-WHAT - RELYCT & ARKEA ( Slowed ) | TikTok Version | Arshavin Prime",
-    "artist": "Alphoeus 🎼",
-    "duration": "1:02",
-    "seconds": 62,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/4PUwwrLv42g.webp"
   },
   {
     "id": 1088,
