@@ -10979,24 +10979,6 @@
     "image": "covers/w4OClvi9ouU.webp"
   },
   {
-    "id": 1182,
-    "videoId": "QVLM9ywcln4",
-    "yadiskPath": "disk:/NikridRadio/QVLM9ywcln4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/qEzVO7B06BIB2g",
-    "title": "rivoices - solo (slowed + reverb)",
-    "artist": "TheGoldenYami ",
-    "duration": "2:45",
-    "seconds": 165,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/QVLM9ywcln4.webp"
-  },
-  {
     "id": 1183,
     "videoId": "lvudOm34kUo",
     "yadiskPath": "disk:/NikridRadio/lvudOm34kUo.webm",
@@ -11033,24 +11015,6 @@
     "image": "covers/lNTCihCZtqQ.webp"
   },
   {
-    "id": 1185,
-    "videoId": "yKZwjdrPakA",
-    "yadiskPath": "disk:/NikridRadio/yKZwjdrPakA.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/2lgiCyochfe-XA",
-    "title": "FLICKER_MIDNIGHT(SLOWED&REVEB)",
-    "artist": "VORZA MUSIC",
-    "duration": "2:35",
-    "seconds": 155,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/yKZwjdrPakA.webp"
-  },
-  {
     "id": 1186,
     "videoId": "YrnonqMdQ8s",
     "yadiskPath": "disk:/NikridRadio/YrnonqMdQ8s.webm",
@@ -11080,29 +11044,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/DKxtuAWM2QE.webp"
-  },
-  {
-    "id": 1188,
-    "videoId": "78Cw1TLtBNQ",
-    "yadiskPath": "disk:/NikridRadio/78Cw1TLtBNQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/LOaoBmh4ExIMmg",
-    "title": "SO TIRED ROCK",
-    "artist": "NUEKI, TOLCHONOV, RAVENS ROCK",
-    "duration": "3:00",
-    "seconds": 180,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/78Cw1TLtBNQ.webp"
   },
   {
     "id": 1189,
