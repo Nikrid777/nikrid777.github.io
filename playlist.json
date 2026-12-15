@@ -10990,29 +10990,11 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/lvudOm34kUo.webp"
-  },
-  {
-    "id": 1184,
-    "videoId": "lNTCihCZtqQ",
-    "yadiskPath": "disk:/NikridRadio/lNTCihCZtqQ.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/i15kbbVUV7A76w",
-    "title": "Hensonn - Puncher (slowed)",
-    "artist": "demonologist",
-    "duration": "2:25",
-    "seconds": 145,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/lNTCihCZtqQ.webp"
   },
   {
     "id": 1186,
@@ -11026,8 +11008,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/YrnonqMdQ8s.webp"
@@ -11051,60 +11033,6 @@
     "image": "covers/DKxtuAWM2QE.webp"
   },
   {
-    "id": 1189,
-    "videoId": "Eb2PJgHvRVI",
-    "yadiskPath": "disk:/NikridRadio/Eb2PJgHvRVI.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/WmV6AyRgqyqlFA",
-    "title": "Lenoxi - HOVE // Slowed + Reverb",
-    "artist": "Psycor Nation",
-    "duration": "2:46",
-    "seconds": 166,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/Eb2PJgHvRVI.webp"
-  },
-  {
-    "id": 1190,
-    "videoId": "hvwDXPnzQv4",
-    "yadiskPath": "disk:/NikridRadio/hvwDXPnzQv4.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/SYLn0W6DQgcB-g",
-    "title": "GRAVECHILL TWILIGHT  (Slowed and Reverb)",
-    "artist": "charles mateuz",
-    "duration": "2:11",
-    "seconds": 131,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/hvwDXPnzQv4.webp"
-  },
-  {
-    "id": 1191,
-    "videoId": "kgXu8Z34OeI",
-    "yadiskPath": "disk:/NikridRadio/kgXu8Z34OeI.webm",
-    "yadiskPublicUrl": "https://yadi.sk/d/1XGcsbnqqYSjAA",
-    "title": "𝑺𝑼𝑨 𝑪𝑨𝑽𝑨𝑳𝑶𝑵𝑨 (𝑯𝑨𝑹𝑫𝑺𝑻𝒀𝑳𝑬) | (𝑺𝑳𝑶𝑾𝑬𝑫 & 𝑹𝑬𝑽𝑬𝑹𝑩) - 𝑵𝟗𝑷𝑿𝑳𝑼𝑺 | [ 𝑲𝑬𝑵 𝑲𝑨𝑵𝑬𝑲𝑰 𝑬𝑫𝑰𝑻 ] | 𝑻𝑶𝑲𝒀𝑶 𝑮𝑯𝑶𝑼𝑳",
-    "artist": "WAVELYTH",
-    "duration": "1:29",
-    "seconds": 89,
-    "moods": [
-      "Весёлая"
-    ],
-    "source": "wave",
-    "liked": false,
-    "inYtmLiked": false,
-    "playlistOrder": null,
-    "image": "covers/kgXu8Z34OeI.webp"
-  },
-  {
     "id": 1192,
     "videoId": "xMx007PvtJc",
     "yadiskPath": "disk:/NikridRadio/xMx007PvtJc.webm",
@@ -11116,8 +11044,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/xMx007PvtJc.webp"
@@ -11134,8 +11062,8 @@
     "moods": [
       "Весёлая"
     ],
-    "source": "wave",
-    "liked": false,
+    "source": "playlist",
+    "liked": true,
     "inYtmLiked": false,
     "playlistOrder": null,
     "image": "covers/GSJfD_u0JfQ.webp"
