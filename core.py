@@ -880,6 +880,24 @@ def _format_track_name(track: dict, max_len: int = 40) -> str:
     return label if len(label) <= max_len else label[: max_len - 3] + "..."
 
 
+def read_music_likes(yt):
+    try:
+        tracks = yt.get_liked_songs(limit=1000)["tracks"]
+    except Exception as exc:
+        if "twoColumnBrowseResultsRenderer" not in str(exc):
+            raise
+        # В библиотеке нет части видео. Отсутствие трека не означает снятие лайка.
+        print("::warning::YouTube Music не вернул ожидаемую страницу лайков. Пробую библиотеку песен без удаления старых лайков.")
+        songs = yt.get_library_songs(limit=1000)
+        tracks = [s for s in songs if s.get("likeStatus") == "LIKE" and s.get("videoId")]
+        if not tracks:
+            raise ValueError("Нет подтверждённых лайков в библиотеке") from exc
+        return tracks, True
+    if not isinstance(tracks, list) or not any(isinstance(t, dict) and t.get("videoId") for t in tracks):
+        raise ValueError("Пустой или неверный список лайков")
+    return tracks, False
+
+
 def main():
     parser = argparse.ArgumentParser(description="Nikrid Radio Sync (Яндекс Диск + обложки 512x512 WebP)")
     parser.add_argument("--limit", type=int, default=0, help="Ограничить число скачиваемых/мигрируемых аудио за запуск (например --limit 50)")
@@ -921,8 +939,21 @@ def main():
             ui_line("!", f"Ошибка чтения {PLAYLIST_JSON_PATH} ({_compact_err(e, 100)}) — начат пустой список", _ANSI_YELLOW, step="playlist_load", log_level="WARN")
             existing_tracks = []
 
+    # Проверяем источник до удаления треков и изменения облачного буфера.
+    partial_likes = False
+    if not args.skip_yt_sync and not args.covers_only:
+        try:
+            yt = get_ytmusic_client()
+            yt_liked_raw, partial_likes = read_music_likes(yt)
+        except Exception as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            reason = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
+            sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и BROWSER_JSON. Плейлист сохранён без изменений.")
+
     try:
         # 2. Подтягиваем облачный буфер лайков/дизлайков/прослушиваний
+        if partial_likes and args.reset_wave:
+            sys.exit("Для сброса волны нужен полный список лайков.")
         cloud = load_cloud_sync_state()
         disliked_ids = set(cloud.get("dislikeIds", []))
         liked_ids = set(cloud.get("likeIds", []))
@@ -942,7 +973,9 @@ def main():
             is_liked = (tid in liked_ids) or bool(t.get("liked")) or (t.get("source") == "playlist")
             is_listened_wave = (t.get("source") == "wave") and (tid in wave_listened_ids)
 
-            if tid in disliked_ids or (is_listened_wave and not is_liked):
+            if partial_likes and tid in disliked_ids and vid:
+                disliked_vids.add(vid)
+            if not partial_likes and (tid in disliked_ids or (is_listened_wave and not is_liked)):
                 removed_count += 1
                 if vid:
                     disliked_vids.add(vid)
@@ -1119,9 +1152,6 @@ def main():
         if not args.skip_yt_sync and (args.limit == 0 or audio_ops_done < args.limit):
             ui_section("Синхронизация с YouTube Music")
             try:
-                yt = get_ytmusic_client()
-                ui_status("↻", "Запрашиваю лайкнутые треки...", _ANSI_CYAN, step="yt_sync")
-                yt_liked_raw = yt.get_liked_songs(limit=1000).get("tracks", [])
                 liked_metas = []
                 liked_vids = []
                 for idx_l, item in enumerate(yt_liked_raw):
@@ -1137,7 +1167,7 @@ def main():
                     vid_ex = t_ex.get("videoId", "")
                     if vid_ex in ytm_liked_vids_set:
                         t_ex["inYtmLiked"] = True
-                    else:
+                    elif not partial_likes:
                         t_ex["inYtmLiked"] = False
 
                 dropped_wave_vids = set()
@@ -1178,9 +1208,10 @@ def main():
                             by_vid[vid_m]["source"] = "playlist"
                             by_vid[vid_m]["liked"] = True
                             by_vid[vid_m]["inYtmLiked"] = True
-                            by_vid[vid_m]["playlistOrder"] = meta.get("playlistOrder")
+                            if not partial_likes:
+                                by_vid[vid_m]["playlistOrder"] = meta.get("playlistOrder")
                         by_vid[vid_m]["moods"] = ["Весёлая"]
-                    else:
+                    elif vid_m not in unavailable_ids:
                         to_process.append(meta)
 
                 remaining_quota = (args.limit - audio_ops_done) if args.limit > 0 else len(to_process)
@@ -1263,10 +1294,14 @@ def main():
                                     saved_batch = 0
 
                     ui_clear_inline()
+                    if stats["new_ok"] == 0:
+                        sys.exit(f"Не удалось добавить ни одного из {len(batch_new)} треков. Проверьте этапы скачивания аудио и загрузки на Яндекс Диск.")
             except Exception as e:
-                ui_line("!", f"Сбой авторизации/запроса YouTube Music: {_compact_err(e, 140)}", _ANSI_RED, step="yt_sync", log_level="ERROR")
+                sys.exit(f"Ошибка обработки треков YouTube Music ({type(e).__name__})")
 
-        if not args.skip_yt_sync and "ytm_liked_vids_set" in locals():
+        if partial_likes:
+            print("::warning::Получены только лайки из библиотеки песен. Буфер Gist оставлен без изменений.")
+        elif not args.skip_yt_sync and "ytm_liked_vids_set" in locals():
             reconcile_like_buffer_in_gist(
                 existing_tracks,
                 ytm_liked_vids_set,
