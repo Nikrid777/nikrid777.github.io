@@ -447,7 +447,31 @@ def _extract_client_creds(path: Path) -> tuple[str, str]:
         return "", ""
 
 
+YT_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
+
+
+def music_oauth_client(config: dict) -> YTMusic:
+    required = ("client_id", "client_secret", "refresh_token")
+    if not isinstance(config, dict) or not all(
+        isinstance(config.get(k), str) and config[k].strip() for k in required
+    ):
+        raise ValueError("Incomplete YTM_OAUTH")
+    credentials = OAuthCredentials(client_id=config["client_id"], client_secret=config["client_secret"])
+    fresh = credentials.refresh_token(config["refresh_token"])
+    if not fresh.get("access_token"):
+        if fresh.get("error") == "invalid_grant":
+            raise PermissionError("Google OAuth grant expired or revoked")
+        raise RuntimeError("Google OAuth refresh failed")
+    auth = dict(access_token=fresh["access_token"], refresh_token=config["refresh_token"],
+                expires_in=int(fresh["expires_in"]), expires_at=int(time.time()) + int(fresh["expires_in"]),
+                token_type="Bearer", scope=fresh.get("scope", YT_SCOPE))
+    return YTMusic(auth, oauth_credentials=credentials)
+
+
 def get_ytmusic_client() -> YTMusic:
+    oauth = os.environ.pop("YTM_OAUTH", "")
+    if oauth:
+        return music_oauth_client(json.loads(oauth))
     auth_data = {}
     if BROWSER_JSON_PATH.exists():
         try:
@@ -948,7 +972,7 @@ def main():
         except Exception as exc:
             status = getattr(getattr(exc, "response", None), "status_code", None)
             reason = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
-            sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и BROWSER_JSON. Плейлист сохранён без изменений.")
+            sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и настройки авторизации. Плейлист сохранён без изменений.")
 
     try:
         # 2. Подтягиваем облачный буфер лайков/дизлайков/прослушиваний
