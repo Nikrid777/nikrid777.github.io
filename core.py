@@ -478,7 +478,11 @@ def get_ytmusic_client() -> YTMusic:
 # =========================================================
 # ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ БУФЕРА (GITHUB GIST)
 # =========================================================
-def load_cloud_sync_state() -> dict:
+class GistAuthError(RuntimeError):
+    pass
+
+
+def load_cloud_sync_state(*, read_only=False) -> dict:
     token = ""
     gist_id = ""
     if SYNC_CONFIG_PATH.exists():
@@ -489,8 +493,11 @@ def load_cloud_sync_state() -> dict:
         except Exception:
             pass
 
-    if not token:
-        raise RuntimeError("SYNC_CONFIG: missing Gist token")
+    if read_only:
+        if not re.fullmatch(r"[a-fA-F0-9]+", gist_id):
+            raise RuntimeError("SYNC_CONFIG: missing or invalid Gist ID")
+    elif not token:
+        raise GistAuthError("SYNC_CONFIG: missing Gist token")
 
     try:
         if not gist_id:
@@ -519,7 +526,7 @@ def load_cloud_sync_state() -> dict:
         req = urllib.request.Request(
             f"https://api.github.com/gists/{gist_id}",
             headers={
-                "Authorization": f"token {token}",
+                **({} if read_only else {"Authorization": f"token {token}"}),
                 "Accept": "application/vnd.github+json",
                 "User-Agent": "Nikrid-Radio-Sync"
             }
@@ -537,6 +544,8 @@ def load_cloud_sync_state() -> dict:
             return state
     except Exception as exc:
         code = exc.code if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        if code == 401 and not read_only:
+            raise GistAuthError("Gist token rejected") from None
         raise RuntimeError(f"Gist unavailable ({code}). Check SYNC_CONFIG.") from None
 
 
@@ -914,7 +923,23 @@ def read_ytmusic_library(yt):
     return tracks, False
 
 
-def sync_partial_likes(tracks, likes, files, disliked, limit):
+def sync_partial_likes(tracks, likes, files, disliked, limit, *, complete=False, site_likes=()):
+    order = {item["videoId"]: i for i, item in enumerate(likes) if item.get("videoId")}
+    changed = 0
+    for track in tracks:
+        if track["id"] in disliked:
+            continue
+        before = track.copy()
+        if track["id"] in site_likes:
+            track.update(liked=True, source="playlist")
+        if complete:
+            vid = track.get("videoId")
+            track["inYtmLiked"] = vid in order
+            if vid in order:
+                track["playlistOrder"] = order[vid]
+            else:
+                track.pop("playlistOrder", None)
+        changed += track != before
     known = {t["videoId"]: t for t in tracks if t.get("videoId")}
     next_id = max((t["id"] for t in tracks), default=0) + 1
     updated = added = 0
@@ -933,12 +958,15 @@ def sync_partial_likes(tracks, likes, files, disliked, limit):
             continue
         entry = extract_track_meta(item, "playlist")
         entry.update(id=next_id, inYtmLiked=True, yadiskPath=file["path"], yadiskPublicUrl=file["public_url"])
+        if complete:
+            entry["playlistOrder"] = order[vid]
         tracks.append(entry)
         known[vid] = entry
         next_id += 1
         added += 1
     print(f"::notice::Обновлено лайков: {updated}, добавлено с Яндекс Диска: {added}.")
-    return updated + added
+    print(f"::notice::Metadata changes={changed}, added={added}")
+    return updated + added + changed
 
 
 def main():
@@ -1005,24 +1033,30 @@ def main():
             reason = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
             sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и настройки авторизации. Плейлист сохранён без изменений.")
 
-    if partial_likes or (args.library_only and not args.skip_yt_sync and not args.covers_only):
+    library_only = partial_likes or (args.library_only and not args.skip_yt_sync and not args.covers_only)
+    try:
+        cloud = load_cloud_sync_state()
+    except GistAuthError:
+        if args.skip_yt_sync or args.covers_only or args.reset_wave:
+            raise
+        cloud = load_cloud_sync_state(read_only=True)
+        library_only = True
+        print("::warning::Gist read-only. Syncing existing library without deleting tracks or clearing the buffer.")
+
+    if library_only:
         if args.reset_wave:
-            sys.exit("Для сброса волны нужен полный список лайков.")
+            sys.exit("Cannot reset wave during library-only sync.")
         ids = {t["videoId"] for t in yt_liked_raw if t.get("videoId")}
         known = {t.get("videoId") for t in existing_tracks}
         print(f"::notice::Likes={len(ids)} matched={len(ids & known)} missing={len(ids - known)} partial={partial_likes}")
-        try:
-            disliked_ids = set(load_cloud_sync_state().get("dislikeIds", []))
-        except RuntimeError as exc:
-            print(f"::warning::{exc} ????????? ?????????, ????? ????????? ????????.")
-            return
-        if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files, disliked_ids, args.limit):
+        if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files,
+                              set(cloud["dislikeIds"]), args.limit, complete=not partial_likes,
+                              site_likes=set(cloud["likeIds"])):
             save_playlist_json(existing_tracks)
-        print("::notice::Старые треки и буфер Gist сохранены.")
+        print("::notice::Library sync complete. Gist buffer preserved.")
         return
 
     try:
-        cloud = load_cloud_sync_state()
         disliked_ids = set(cloud.get("dislikeIds", []))
         liked_ids = set(cloud.get("likeIds", []))
         wave_listened_ids = set(cloud.get("waveListenedIds", []))

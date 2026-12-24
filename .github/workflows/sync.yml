@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   sync:
@@ -108,6 +109,8 @@ jobs:
 
       - name: Запушить обновлённый playlist.json и обложки
         if: inputs.check_likes != true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Nikrid Radio Bot"
           git config user.email "actions@github.com"
@@ -119,4 +122,5 @@ jobs:
           else
             git commit -m "Auto sync tracks and covers"
             git push
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
           fi
