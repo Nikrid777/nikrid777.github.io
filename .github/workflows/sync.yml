@@ -78,7 +78,6 @@ jobs:
 
       - name: Запустить core.py
         env:
-          GIST_READ_TOKEN: ${{ github.token }}
           INPUT_LIMIT: ${{ github.event.inputs.limit }}
           INPUT_SKIP_YT: ${{ github.event.inputs.skip_yt_sync }}
           INPUT_RESET_WAVE: ${{ github.event.inputs.reset_wave }}
