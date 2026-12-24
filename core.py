@@ -523,10 +523,11 @@ def load_cloud_sync_state(*, read_only=False) -> dict:
         if not gist_id:
             raise ValueError("Missing Gist ID")
 
+        read_token = os.environ.get("GIST_READ_TOKEN") if read_only else token
         req = urllib.request.Request(
             f"https://api.github.com/gists/{gist_id}",
             headers={
-                **({} if read_only else {"Authorization": f"token {token}"}),
+                **({"Authorization": f"Bearer {read_token}"} if read_token else {}),
                 "Accept": "application/vnd.github+json",
                 "User-Agent": "Nikrid-Radio-Sync"
             }
