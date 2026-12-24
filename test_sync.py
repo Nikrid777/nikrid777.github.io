@@ -66,6 +66,20 @@ class SafetyTests(unittest.TestCase):
         self.mocks["download_audio_robust"].assert_called_once()
         self.assert_unchanged()
 
+    def test_rejection_stops_queued_requests(self):
+        self.files.pop("new")
+        self.mocks["read_music_likes"].return_value = (
+            [{"videoId": f"missing{i}"} for i in range(100)], False
+        )
+        def reject(*args, stop_event, **kwargs):
+            stop_event.set()
+            raise core.SessionRejected
+        self.mocks["download_audio_robust"].side_effect = reject
+        with patch.object(sys, "argv", ["core.py", "--workers", "1"]), self.assertRaisesRegex(SystemExit, "подтверждение"):
+            core.main()
+        self.mocks["download_audio_robust"].assert_called_once()
+        self.assert_unchanged()
+
     def test_partial_reset(self):
         with patch.object(core, "WAVE_TARGET_COUNT", 200), self.assertRaises(SystemExit):
             self.run_reset()

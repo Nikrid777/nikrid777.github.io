@@ -711,7 +711,11 @@ def save_unavailable_ids(ids: set[str]):
         _write_file_log("WARN", f"Не удалось сохранить {UNAVAILABLE_IDS_PATH}: {_compact_err(e)}", step="yt_dlp")
 
 
-def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None, track_label: str = "") -> tuple[Path | None, bool]:
+class SessionRejected(RuntimeError):
+    pass
+
+
+def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None, track_label: str = "", *, stop_event: threading.Event) -> tuple[Path | None, bool]:
     """
     Скачивает аудио во временную папку.
     Возвращает (path_or_none, is_permanent_unavailable).
@@ -743,6 +747,8 @@ def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None
     last_err = ""
 
     for attempt, prof in enumerate(profiles, start=1):
+        if stop_event.is_set():
+            raise SessionRejected
         prof_name = prof["name"]
         if prof["use_cookies"] and not has_cookies:
             continue
@@ -784,7 +790,8 @@ def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None
             _write_file_log("WARN", f"[{video_id}] ({track_label}) попытка {attempt} {last_err}", step="yt_dlp")
             lower_err = str(e).lower()
             if "not a bot" in lower_err:
-                raise RuntimeError("YouTube требует подтверждения сессии") from None
+                stop_event.set()
+                raise SessionRejected from None
             if (
                 "video unavailable" in lower_err
                 or "this video is not available" in lower_err
@@ -1091,6 +1098,7 @@ def main():
     workers = max(1, min(10, args.workers))
     start_ts = time.time()
     io_lock = threading.Lock()
+    stop_event = threading.Event()
     stats = {
         "migrated_ok": 0,
         "migrated_linked": 0,
@@ -1291,7 +1299,9 @@ def main():
                 if is_unavail:
                     return ("skip_unavail", t_item, vid_m, name_m, "", "", False, None)
 
-                loc_path, perm_unavail = download_audio_robust(vid_m, None, track_label=name_m)
+                if stop_event.is_set():
+                    raise SessionRejected
+                loc_path, perm_unavail = download_audio_robust(vid_m, None, track_label=name_m, stop_event=stop_event)
                 if not loc_path:
                     return ("fail_dl", t_item, vid_m, name_m, "", "", perm_unavail, None)
 
@@ -1428,7 +1438,9 @@ def main():
                         if is_unavail:
                             return ("skip_unavail", m_item, vid_n, name_n, "", "", "", False, None)
 
-                        loc_p, perm_unavail = download_audio_robust(vid_n, None, track_label=name_n)
+                        if stop_event.is_set():
+                            raise SessionRejected
+                        loc_p, perm_unavail = download_audio_robust(vid_n, None, track_label=name_n, stop_event=stop_event)
                         if not loc_p:
                             return ("fail_dl", m_item, vid_n, name_n, "", "", "", perm_unavail, None)
 
@@ -1492,9 +1504,9 @@ def main():
                     ui_clear_inline()
                     if stats["new_ok"] == 0:
                         sys.exit(f"Не удалось добавить ни одного из {len(batch_new)} треков. Проверьте этапы скачивания аудио и загрузки на Яндекс Диск.")
+            except SessionRejected:
+                raise
             except Exception as e:
-                if str(e) == "YouTube требует подтверждения сессии":
-                    sys.exit("YouTube требует подтверждения сессии. Плейлист сохранён.")
                 sys.exit(f"Ошибка обработки треков YouTube Music ({type(e).__name__})")
 
         if stats["errors"]:
@@ -1503,6 +1515,8 @@ def main():
         if os.getenv("GITHUB_ACTIONS") == "true" and not args.skip_yt_sync:
             PENDING_GIST.write_text(json.dumps(cloud), encoding="utf-8")
         save_playlist_json(existing_tracks)
+    except SessionRejected:
+        sys.exit("YouTube запросил подтверждение. Новые запросы остановлены. Плейлист сохранён.")
     except KeyboardInterrupt:
         sys.exit("Синхронизация прервана, незавершённые изменения не публикуются.")
 
