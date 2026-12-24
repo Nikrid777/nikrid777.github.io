@@ -967,6 +967,52 @@ def sync_partial_likes(tracks, likes, files, disliked, limit, *, complete=False,
     return updated + added + changed
 
 
+def session_file_status(path):
+    """Локальная проверка формата и сроков. Значения cookies не выводятся."""
+    if not path.is_file():
+        return "файл отсутствует"
+    found = False
+    try:
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            row = line.removeprefix("#HttpOnly_").split("\t")
+            if len(row) != 7 or row[0].startswith("#"):
+                continue
+            domain = row[0].lower().lstrip(".")
+            if domain != "youtube.com" and not domain.endswith(".youtube.com"):
+                continue
+            if not row[4].isdigit() or not row[5] or not row[6]:
+                continue
+            found = True
+            if int(row[4]) == 0 or int(row[4]) > time.time():
+                return "есть записи YouTube без истёкшего срока, вход не подтверждён"
+    except (OSError, ValueError):
+        return "ошибка чтения"
+    return "все записи YouTube истекли" if found else "записи YouTube не найдены"
+
+
+def plan_batch(items, files, limit, used, *, reset=False):
+    # Привязка готового файла не расходует лимит аудиоопераций.
+    remaining = max(0, limit - used) if limit else len(items)
+    if reset:
+        items = sorted(items, key=lambda item: item["source"] != "wave")
+        count = sum(item["source"] == "wave" for item in items)
+        if count != WAVE_TARGET_COUNT:
+            sys.exit(f"Сброс отменён. Подобрано {count} из {WAVE_TARGET_COUNT} рекомендаций.")
+    batch = []
+    for item in items:
+        if item["videoId"] not in files:
+            if remaining == 0:
+                continue
+            remaining -= 1
+        batch.append(item)
+    if reset and sum(item["source"] == "wave" for item in batch) != WAVE_TARGET_COUNT:
+        ready = sum(item["source"] == "wave" and bool(files.get(item["videoId"], {}).get("public_url"))
+                    for item in items)
+        sys.exit(f"Сброс отменён. На Диске готово {ready} из {WAVE_TARGET_COUNT} рекомендаций. "
+                 "Лимита на недостающие файлы недостаточно. Плейлист сохранён.")
+    return batch
+
+
 def main():
     parser = argparse.ArgumentParser(description="Nikrid Radio Sync (Яндекс Диск + обложки 512x512 WebP)")
     parser.add_argument("--limit", type=int, default=0, help="Ограничить число скачиваемых/мигрируемых аудио за запуск (например --limit 50)")
@@ -1028,6 +1074,7 @@ def main():
     if not existing_tracks:
         sys.exit("Исходный плейлист пуст или отсутствует")
     if args.audit:
+        print("::notice::Проверка cookies.txt — " + session_file_status(Path("cookies.txt")))
         validate_playlist(existing_tracks, existing_yadisk_files)
         state = load_cloud_sync_state()
         yt = get_ytmusic_client()
@@ -1311,11 +1358,9 @@ def main():
                         planned.add(vid_m)
                         to_process.append(meta)
 
-                remaining_quota = (args.limit - audio_ops_done) if args.limit > 0 else len(to_process)
-                if args.reset_wave and (len(wave_metas) < need_wave or remaining_quota < len(to_process)):
-                    sys.exit(f"Для сброса нужны {need_wave} рекомендаций и лимит минимум {len(to_process)}. Плейлист сохранён.")
-                if remaining_quota > 0 and to_process:
-                    batch_new = to_process[:remaining_quota]
+                batch_new = plan_batch(to_process, existing_yadisk_files, args.limit, audio_ops_done,
+                                       reset=args.reset_wave)
+                if batch_new:
                     completed_n = 0
 
                     def _fetch_new_one(m_item):

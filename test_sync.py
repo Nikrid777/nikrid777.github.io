@@ -103,6 +103,28 @@ class SafetyTests(unittest.TestCase):
         core.urllib.request.urlopen.assert_not_called()
 
 
+class PlanningTests(unittest.TestCase):
+    def test_full_library_wave_and_likes(self):
+        wave = [dict(videoId=str(i), source="wave") for i in range(200)]
+        likes = [dict(videoId=f"like{i}", source="playlist") for i in range(20)]
+        files = {t["videoId"]: {"public_url": "https://example.org"} for t in wave}
+        self.assertEqual(core.plan_batch(likes + wave, files, 50, 0, reset=True), wave + likes)
+        self.assertEqual(core.plan_batch(likes + wave, files, 50, 50, reset=True), wave)
+        with self.assertRaises(SystemExit):
+            core.plan_batch(likes + wave, {}, 50, 0, reset=True)
+        self.assertEqual(core.plan_batch(likes + wave, {}, 50, 48), likes[:2])
+
+    def test_session_status_never_returns_values(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "cookies.txt"
+            self.assertIn("отсутствует", core.session_file_status(path))
+            for expiry, expected in [(1, "истекли"), (0, "вход не подтверждён")]:
+                path.write_text(f"#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t{expiry}\tname\tfixture")
+                status = core.session_file_status(path)
+                self.assertIn(expected, status)
+                self.assertNotIn("fixture", status)
+
+
 class InventoryTests(unittest.TestCase):
     def test_partial_listing(self):
         first = {"_embedded": {"total": 2, "items": [{"name": "a.webm", "path": "a", "size": 1}]}}

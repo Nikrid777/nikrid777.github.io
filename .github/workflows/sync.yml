@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
       limit:
-        description: 'Лимит треков за запуск (0 = без лимита, рекомендуемо 40-60 для старта)'
+        description: 'Лимит новых аудиофайлов (0 = без лимита). Готовые файлы Диска не учитываются'
         required: false
         default: '50'
       skip_yt_sync:
@@ -27,7 +27,7 @@ on:
         required: false
         default: 'false'
       reset_wave:
-        description: 'Заменить волну только при готовности всех 200 рекомендаций (true/false)'
+        description: 'Приоритет волны перед новыми лайками. Замена только при готовности 200 треков (true/false)'
         required: false
         default: 'false'
 
