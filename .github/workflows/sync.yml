@@ -60,10 +60,19 @@ jobs:
         env:
           YADISK_TOKEN: ${{ secrets.YADISK_TOKEN }}
           SYNC_CONFIG: ${{ secrets.SYNC_CONFIG }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           COOKIES_TXT: ${{ secrets.COOKIES_TXT }}
         run: |
           printf '%s' "$YADISK_TOKEN" > yadisk_token.txt
-          printf '%s' "$SYNC_CONFIG" > sync_config.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          config = json.loads(os.environ["SYNC_CONFIG"])
+          token = os.environ.get("GIST_TOKEN", "").strip()
+          if token:
+              config["token"] = token
+          Path("sync_config.json").write_text(json.dumps(config), encoding="utf-8")
+          PY
           if [ -n "$COOKIES_TXT" ]; then
             printf '%s' "$COOKIES_TXT" > cookies.txt
           fi
