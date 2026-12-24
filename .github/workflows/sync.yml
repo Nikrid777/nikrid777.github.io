@@ -59,21 +59,24 @@ jobs:
         env:
           YADISK_TOKEN: ${{ secrets.YADISK_TOKEN }}
           SYNC_CONFIG: ${{ secrets.SYNC_CONFIG }}
-          BROWSER_JSON: ${{ secrets.YTM_OAUTH == '' && secrets.BROWSER_JSON || '' }}
           COOKIES_TXT: ${{ secrets.COOKIES_TXT }}
         run: |
           printf '%s' "$YADISK_TOKEN" > yadisk_token.txt
           printf '%s' "$SYNC_CONFIG" > sync_config.json
-          if [ -n "$BROWSER_JSON" ]; then
-            printf '%s' "$BROWSER_JSON" > browser.json
-          fi
           if [ -n "$COOKIES_TXT" ]; then
             printf '%s' "$COOKIES_TXT" > cookies.txt
           fi
 
+      - name: Prepare YouTube Music browser session
+        env:
+          BROWSER_JSON: ${{ secrets.BROWSER_JSON }}
+        run: |
+          if [ -n "$BROWSER_JSON" ]; then
+            printf '%s' "$BROWSER_JSON" > browser.json
+          fi
+
       - name: Запустить core.py
         env:
-          YTM_OAUTH: ${{ secrets.YTM_OAUTH }}
           INPUT_LIMIT: ${{ github.event.inputs.limit }}
           INPUT_SKIP_YT: ${{ github.event.inputs.skip_yt_sync }}
           INPUT_RESET_WAVE: ${{ github.event.inputs.reset_wave }}

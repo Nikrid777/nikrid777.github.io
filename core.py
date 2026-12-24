@@ -447,95 +447,7 @@ def _extract_client_creds(path: Path) -> tuple[str, str]:
         return "", ""
 
 
-YT_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
-
-
-def google_request_with_retry(request):
-    import requests
-    for attempt in range(4):
-        try:
-            return request()
-        except requests.exceptions.SSLError as exc:
-            if "CERTIFICATE_VERIFY_FAILED" in str(exc):
-                print("Google: ошибка проверки сертификата.")
-                raise
-            if attempt == 3:
-                raise
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
-            if attempt == 3:
-                raise
-        print(f"Обрыв связи с Google. Повтор {attempt + 1} из 3.", flush=True)
-        time.sleep(2 ** attempt)
-
-
-def youtube_music_videos(access_token):
-    """Only import Music videos. The Data API does not expose the full YTM library."""
-    import requests
-    with requests.Session() as session:
-        return _read_music_pages(session, access_token)
-
-
-def _read_music_pages(session, access_token):
-    params = {"part": "snippet,contentDetails", "myRating": "like", "maxResults": 50,
-              "fields": "nextPageToken,items(id,snippet(title,channelTitle,categoryId,thumbnails/high/url),contentDetails/duration)"}
-    tracks = {}
-    for _ in range(20):
-        response = google_request_with_retry(lambda: session.get("https://www.googleapis.com/youtube/v3/videos",
-                                params=params, headers={"Authorization": "Bearer " + access_token},
-                                timeout=25, allow_redirects=False))
-        if response.status_code != 200:
-            print(f"YouTube Data API HTTP {response.status_code}")
-            if response.status_code == 403 and "accessNotConfigured" in response.text:
-                print("Включи YouTube Data API v3 в проекте Google Cloud.")
-            response.raise_for_status()
-            raise RuntimeError("Unexpected redirect")
-        data = response.json()
-        for item in data["items"]:
-            info = item["snippet"]
-            if info.get("categoryId") != "10":
-                continue
-            duration = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", item["contentDetails"]["duration"])
-            if not duration:
-                continue
-            h, m, s = [int(v or 0) for v in duration.groups()]
-            if not (h or m or s):
-                continue
-            tracks[item["id"]] = dict(videoId=item["id"], title=info["title"],
-                artists=[{"name": info["channelTitle"]}], duration=f"{h * 60 + m}:{s:02}",
-                thumbnails=[info.get("thumbnails", {}).get("high", {})])
-        if not data.get("nextPageToken"):
-            break
-        params["pageToken"] = data["nextPageToken"]
-    if not tracks:
-        raise ValueError("No liked music videos")
-    return list(tracks.values())
-
-
-def music_oauth_client(config: dict) -> YTMusic:
-    required = ("client_id", "client_secret", "refresh_token")
-    if not isinstance(config, dict) or not all(
-        isinstance(config.get(k), str) and config[k].strip() for k in required
-    ):
-        raise ValueError("Incomplete YTM_OAUTH")
-    credentials = OAuthCredentials(client_id=config["client_id"], client_secret=config["client_secret"])
-    fresh = google_request_with_retry(lambda: credentials.refresh_token(config["refresh_token"]))
-    if not fresh.get("access_token"):
-        if fresh.get("error") == "invalid_grant":
-            raise PermissionError("Google OAuth grant expired or revoked")
-        raise RuntimeError("Google OAuth refresh failed")
-    auth = dict(access_token=fresh["access_token"], refresh_token=config["refresh_token"],
-                expires_in=int(fresh["expires_in"]), expires_at=int(time.time()) + int(fresh["expires_in"]),
-                token_type="Bearer", scope=fresh.get("scope", YT_SCOPE))
-    yt = YTMusic(auth, oauth_credentials=credentials)
-    if config.get("music_video_fallback") is True:
-        yt.radio_music_videos = lambda: youtube_music_videos(fresh["access_token"])
-    return yt
-
-
 def get_ytmusic_client() -> YTMusic:
-    oauth = os.environ.pop("YTM_OAUTH", "")
-    if oauth:
-        return music_oauth_client(json.loads(oauth))
     auth_data = {}
     if BROWSER_JSON_PATH.exists():
         try:
@@ -981,10 +893,7 @@ def read_music_likes(yt):
         print("YouTube Music:", type(exc).__name__, status.group() if status else "")
         if "insufficient authentication scopes" in str(exc).lower():
             print("::warning::YouTube Music: insufficient authentication scopes")
-        if not hasattr(yt, "radio_music_videos"):
-            raise
-        print("::warning::Доступны только музыкальные видео из лайков YouTube.")
-        return yt.radio_music_videos(), True
+        raise
 
 
 def read_ytmusic_library(yt):
