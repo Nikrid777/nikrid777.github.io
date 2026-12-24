@@ -1,4 +1,3 @@
-@"
 .venv/
 temp_audio/
 yadisk_token.txt
@@ -10,4 +9,5 @@ credentials.json
 client_secret.json
 headers.txt
 failed_tracks.log
-"@ | Out-File -Encoding utf8 .gitignore
+__pycache__/
+*.local.json

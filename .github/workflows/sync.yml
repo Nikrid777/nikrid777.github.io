@@ -6,6 +6,10 @@ on:
     - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
+      audit:
+        description: 'Диагностика волны, лайков, Gist и Диска без изменений и скачивания аудио'
+        type: boolean
+        default: false
       library_only:
         description: 'Обновить лайки и добавить только уже опубликованные файлы Яндекс Диска'
         type: boolean
@@ -23,13 +27,17 @@ on:
         required: false
         default: 'false'
       reset_wave:
-        description: 'Полностью сбросить и пересобрать Мою волну с нуля (true/false)'
+        description: 'Заменить волну только при готовности всех 200 рекомендаций (true/false)'
         required: false
         default: 'false'
 
 permissions:
   contents: write
   pages: write
+
+concurrency:
+  group: nikrid-radio-sync
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -55,8 +63,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -U "yt-dlp[default]" ytmusicapi==1.12.4 Pillow
 
+      - name: Проверить защиту плейлиста
+        run: python -m unittest test_sync
+
       - name: Подготовить секретные файлы
-        if: inputs.check_likes != true
+        if: inputs.check_likes != true || inputs.audit == true
         env:
           YADISK_TOKEN: ${{ secrets.YADISK_TOKEN }}
           SYNC_CONFIG: ${{ secrets.SYNC_CONFIG }}
@@ -91,41 +102,37 @@ jobs:
           INPUT_SKIP_YT: ${{ github.event.inputs.skip_yt_sync }}
           INPUT_RESET_WAVE: ${{ github.event.inputs.reset_wave }}
         run: |
+          if [ "${{ inputs.audit }}" = "true" ]; then
+            python core.py --audit
+            exit 0
+          fi
           if [ "${{ inputs.check_likes }}" = "true" ]; then
             python core.py --check-likes
             exit 0
           fi
-          ARGS="--workers 5"
+          [[ "${INPUT_LIMIT:-50}" =~ ^[0-9]+$ ]] || exit 2
+          ARGS=(--workers 5 --limit "${INPUT_LIMIT:-50}")
           if [ "${{ inputs.library_only }}" = "true" ]; then
-            ARGS="$ARGS --library-only"
-          fi
-          LIMIT="${INPUT_LIMIT:-50}"
-          if [ "$LIMIT" != "0" ]; then
-            ARGS="$ARGS --limit $LIMIT"
+            ARGS+=(--library-only)
           fi
           if [ "$INPUT_SKIP_YT" = "true" ]; then
-            ARGS="$ARGS --skip-yt-sync"
+            ARGS+=(--skip-yt-sync)
           fi
           if [ "$INPUT_RESET_WAVE" = "true" ]; then
-            ARGS="$ARGS --reset-wave"
+            ARGS+=(--reset-wave)
           fi
-          python core.py $ARGS
-
-      - name: Удалить временные секреты перед коммитом
-        if: always()
-        run: |
-          rm -f yadisk_token.txt sync_config.json browser.json cookies.txt failed_tracks.log
+          python core.py "${ARGS[@]}"
 
       - name: Запушить обновлённый playlist.json и обложки
-        if: inputs.check_likes != true
+        if: inputs.check_likes != true && inputs.audit != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Nikrid Radio Bot"
           git config user.email "actions@github.com"
-          git add -f playlist.json
-          [ -d covers ] && git add -f covers/
-          [ -f unavailable_ids.json ] && git add -f unavailable_ids.json
+          git add playlist.json last_track_id.txt
+          [ -d covers ] && git add covers/
+          [ -f unavailable_ids.json ] && git add unavailable_ids.json
           if git diff --cached --quiet; then
             echo "Нет изменений для коммита"
           else
@@ -133,3 +140,12 @@ jobs:
             git push
             gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
           fi
+
+      - name: Проверить опубликованный плейлист перед обновлением Gist
+        if: inputs.check_likes != true && inputs.audit != true
+        run: python core.py --confirm-publication
+
+      - name: Удалить временные файлы после проверки
+        if: always()
+        run: |
+          rm -f yadisk_token.txt sync_config.json browser.json cookies.txt failed_tracks.log pending-gist.local.json

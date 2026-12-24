@@ -2149,14 +2149,16 @@
 
     function startWaveStream() {
       const waveTracks = getWaveTracks();
-      if (waveTracks.length > 0) {
-        const isCurInWave = waveTracks.some(t => t.id === (state.currentTrack && state.currentTrack.id));
-        if (!isCurInWave) {
-          state.queue = [...waveTracks];
-          state.customQueueOrder = state.queue.map(t => t.id);
-          playTrack(waveTracks[0].id);
-          return;
-        }
+      if (!waveTracks.length) {
+        showToast('Нет доступных рекомендаций', 'warn');
+        return;
+      }
+      const isCurInWave = waveTracks.some(t => t.id === (state.currentTrack && state.currentTrack.id));
+      if (!isCurInWave) {
+        state.queue = [...waveTracks];
+        state.customQueueOrder = state.queue.map(t => t.id);
+        playTrack(waveTracks[0].id);
+        return;
       }
       if (state.isPlaying) {
         togglePlay();

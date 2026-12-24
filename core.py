@@ -5,7 +5,6 @@ import random
 import sys
 import json
 import time
-import shutil
 import logging
 import argparse
 import threading
@@ -39,6 +38,9 @@ CREDENTIALS_JSON_PATH = Path("credentials.json")
 CLIENT_SECRET_PATH = Path("client_secret.json")
 
 WAVE_TARGET_COUNT = 200
+LAST_ID_PATH = Path("last_track_id.txt")
+PENDING_GIST = Path("pending-gist.local.json")
+PAGES_PLAYLIST = "https://nikrid777.github.io/playlist.json"
 COVER_SIZE = (512, 512)
 COVER_WEBP_QUALITY = 84
 MAX_WORKERS = 5          # Параллельные потоки для скачивания и заливки аудио
@@ -174,6 +176,8 @@ def ui_progress(step_label: str, current: int, total: int, detail: str = ""):
 
 
 def _compact_err(err: Exception | str, limit: int = 160) -> str:
+    if isinstance(err, BaseException):
+        return type(err).__name__
     s = re.sub(r"\s+", " ", str(err)).strip()
     return s if len(s) <= limit else s[: limit - 3] + "..."
 
@@ -254,37 +258,67 @@ def ensure_yadisk_folder(token: str):
 def fetch_existing_yadisk_files(token: str) -> dict[str, dict]:
     result = {}
     offset = 0
-    limit = 200
-    while True:
-        status, data = yadisk_request(
-            "GET",
-            "/resources",
-            token,
-            params={
-                "path": YADISK_ROOT_DIR,
-                "limit": limit,
-                "offset": offset,
-                "fields": "_embedded.items.name,_embedded.items.path,_embedded.items.public_url,_embedded.total",
-            },
-        )
-        if status != 200:
-            ui_line("!", f"Не удалось получить список файлов Яндекс Диска: HTTP {status}", _ANSI_YELLOW, step="yadisk_list", log_level="WARN")
-            break
-        embedded = data.get("_embedded") or {}
-        items = embedded.get("items") or []
+    total = None
+    while total is None or offset < total:
+        status, data = yadisk_request("GET", "/resources", token, params={
+            "path": YADISK_ROOT_DIR, "limit": 200, "offset": offset, "sort": "name",
+            "fields": "_embedded.items.name,_embedded.items.path,_embedded.items.size,"
+                      "_embedded.items.public_url,_embedded.total",
+        })
+        page = data.get("_embedded", {})
+        if status != 200 or not isinstance(page.get("total"), int) or not isinstance(page.get("items"), list):
+            raise RuntimeError(f"Неполный ответ Яндекс Диска (HTTP {status})")
+        if total is None:
+            total = page["total"]
+        items = page["items"]
+        if page["total"] != total or offset + len(items) > total or (not items and offset < total):
+            raise RuntimeError("Список файлов изменился или оборвался")
         for item in items:
-            name = item.get("name", "")
-            stem = Path(name).stem
-            if stem:
-                result[stem] = {
-                    "path": item.get("path", f"{YADISK_ROOT_DIR}/{name}"),
-                    "public_url": item.get("public_url", ""),
-                }
-        total = embedded.get("total", 0)
+            name = Path(item["name"])
+            if name.suffix.lower() not in {".webm", ".m4a", ".mp3", ".ogg", ".opus", ".flac", ".wav", ".mp4"}:
+                continue
+            if name.stem in result or item.get("size", 0) <= 0:
+                raise RuntimeError("Повтор ID или пустой файл на Диске")
+            result[name.stem] = {"path": item["path"], "public_url": item.get("public_url", "")}
         offset += len(items)
-        if not items or offset >= total:
-            break
     return result
+
+
+def validate_playlist(tracks, files, *, reset=False):
+    if not tracks or len({t["id"] for t in tracks}) != len(tracks) or len({t["videoId"] for t in tracks}) != len(tracks):
+        raise ValueError("Пустой плейлист или повтор ID")
+    wave = sum(t["source"] == "wave" for t in tracks)
+    if reset and wave != WAVE_TARGET_COUNT:
+        raise ValueError(f"Сброс отменён. Готово {wave} из {WAVE_TARGET_COUNT} рекомендаций")
+    for track in tracks:
+        info = files.get(track["videoId"])
+        if (not info or not info["public_url"].startswith("https://")
+                or track.get("yadiskPath") != info["path"]
+                or track.get("yadiskPublicUrl") != info["public_url"]):
+            raise ValueError("Файл или публичная ссылка не подтверждены на Диске")
+
+
+def verify_changes(tracks, files, previous_urls, *, reset=False):
+    validate_playlist(tracks, files, reset=reset)
+    for track in tracks:
+        url = track["yadiskPublicUrl"]
+        if previous_urls.get(track["videoId"]) == url:
+            continue
+        # Проверяем выдачу временной ссылки, не запрашивая само аудио.
+        endpoint = YADISK_API_BASE + "/public/resources/download?" + urllib.parse.urlencode({"public_key": url})
+        for delay in (1, 3, 10, 30):
+            try:
+                status, data = yadisk_request("GET", "", "", absolute_url=endpoint, timeout=15)
+                if status == 200 and data.get("href", "").startswith("https://"):
+                    break
+                if status in (400, 403, 404):
+                    raise ValueError("Недоступная ссылка Яндекс Диска")
+            except OSError:
+                pass
+            time.sleep(delay)
+        else:
+            raise ValueError("Не удалось подтвердить ссылку Яндекс Диска")
+        time.sleep(0.5)
 
 
 def publish_yadisk_resource(token: str, remote_path: str) -> str:
@@ -316,7 +350,7 @@ def upload_and_publish_yadisk(token: str, local_path: Path, video_id: str) -> tu
         "GET",
         "/resources/upload",
         token,
-        params={"path": remote_path, "overwrite": "true"},
+        params={"path": remote_path, "overwrite": "false"},
     )
     if status != 200 or not data.get("href"):
         raise RuntimeError(f"Не получен upload href для {remote_path}: HTTP {status} {data}")
@@ -338,26 +372,6 @@ def upload_and_publish_yadisk(token: str, local_path: Path, video_id: str) -> tu
     return remote_path, public_url
 
 
-def delete_from_yadisk(token: str, remote_path: str):
-    if not remote_path:
-        return
-    status, data = yadisk_request(
-        "DELETE",
-        "/resources",
-        token,
-        params={"path": remote_path, "permanently": "true"},
-    )
-    if status in (202, 204):
-        _write_file_log("INFO", f"Удалён с Яндекс Диска: {remote_path}", step="cleanup")
-    elif status == 404:
-        _write_file_log("INFO", f"Файл уже отсутствует на Яндекс Диске: {remote_path}", step="cleanup")
-    else:
-        ui_line("!", f"Не удалось удалить {remote_path}: HTTP {status}", _ANSI_YELLOW, step="cleanup", log_level="WARN")
-
-
-# =========================================================
-# ЛОКАЛЬНЫЕ ОБЛОЖКИ (COVERS/<videoId>.webp, 512x512)
-# =========================================================
 def upgrade_cover_url(url: str) -> str:
     if not url or not url.startswith("http"):
         return ""
@@ -398,7 +412,7 @@ def ensure_local_cover(video_id: str, remote_url: str = "") -> str:
             with urllib.request.urlopen(req, timeout=12) as resp:
                 raw = resp.read()
             if len(raw) < 512:
-                last_err = f"Слишком маленький ответ ({len(raw)} B) с {url}"
+                last_err = f"Слишком маленький ответ ({len(raw)} B)"
                 continue
 
             with Image.open(io.BytesIO(raw)) as img:
@@ -413,26 +427,12 @@ def ensure_local_cover(video_id: str, remote_url: str = "") -> str:
                 img.save(out_path, format="WEBP", quality=COVER_WEBP_QUALITY, method=6)
                 return rel_path
         except Exception as e:
-            last_err = f"{url} -> {_compact_err(e, 100)}"
+            last_err = type(e).__name__
 
     _write_file_log("WARN", f"[{video_id}] Обложка не скачана: {last_err}", step="covers")
     return ""
 
 
-def delete_local_cover(video_id: str):
-    if not video_id:
-        return
-    p = COVERS_DIR / f"{video_id}.webp"
-    try:
-        if p.exists():
-            p.unlink()
-    except Exception as e:
-        _write_file_log("WARN", f"Не удалось удалить обложку {p}: {_compact_err(e)}", step="cleanup")
-
-
-# =========================================================
-# АВТОРИЗАЦИЯ YOUTUBE MUSIC
-# =========================================================
 def _extract_client_creds(path: Path) -> tuple[str, str]:
     if not path.exists():
         return "", ""
@@ -549,76 +549,28 @@ def load_cloud_sync_state(*, read_only=False) -> dict:
         raise RuntimeError(f"Gist unavailable ({code}). Check SYNC_CONFIG.") from None
 
 
-def clear_cloud_sync_buffer(processed_like_ids: set, processed_dislike_ids: set, processed_listened_ids: set):
-    if not (processed_like_ids or processed_dislike_ids or processed_listened_ids):
-        return
-    if not SYNC_CONFIG_PATH.exists():
-        return
-    try:
-        cfg = json.loads(SYNC_CONFIG_PATH.read_text(encoding="utf-8"))
-        token = cfg.get("token", "").strip()
-        gist_id = cfg.get("gistId", "").strip()
-        if not token or not gist_id:
-            return
-
-        current = load_cloud_sync_state()
-        rem_likes = [x for x in current.get("likeIds", []) if x not in processed_like_ids]
-        rem_dislikes = [x for x in current.get("dislikeIds", []) if x not in processed_dislike_ids]
-        rem_listened = [x for x in current.get("waveListenedIds", []) if x not in processed_listened_ids]
-        rem_like_titles = [x for x in current.get("likeTitles", []) if x.get("id") not in processed_like_ids]
-        rem_dislike_titles = [x for x in current.get("dislikeTitles", []) if x.get("id") not in processed_dislike_ids]
-
-        now_iso = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-        payload = {
-            "updatedAt": now_iso,
-            "clearedAt": now_iso,
-            "likeIds": rem_likes,
-            "dislikeIds": rem_dislikes,
-            "waveListenedIds": rem_listened,
-            "likeTitles": rem_like_titles,
-            "dislikeTitles": rem_dislike_titles,
-        }
-        body = json.dumps({"files": {"nikrid_sync.json": {"content": json.dumps(payload, ensure_ascii=False, indent=2)}}}).encode("utf-8")
-        req = urllib.request.Request(
-            f"https://api.github.com/gists/{gist_id}",
-            data=body,
-            headers={
-                "Authorization": f"token {token}",
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "application/json",
-                "User-Agent": "Nikrid-Radio-Sync",
-            },
-            method="PATCH",
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            if resp.status in (200, 201):
-                ui_line("✓", "Облачный буфер лайков/дизлайков очищен в Gist", _ANSI_GREEN, step="gist_sync")
-    except Exception as e:
-        ui_line("!", f"Не удалось очистить буфер в Gist ({_compact_err(e, 90)})", _ANSI_YELLOW, step="gist_sync", log_level="WARN")
-
-
 def reconcile_like_buffer_in_gist(
     existing_tracks: list[dict],
     ytm_liked_vids: set[str],
     disliked_ids: set,
     processed_listened_ids: set,
-    reset_wave: bool = False,
+    snapshot: dict,
 ):
     """
     Сверяет лайки на сайте с реальными лайками в YouTube Music:
     - Если трек лайкнут на сайте (liked=True или source='playlist'), но его НЕТ в лайках YTMusic -> помещает в Буфер: Лайк.
     - Если трек УЖЕ есть в лайках YTMusic -> убирает из Буфера: Лайк (перенос завершён).
     """
-    if not SYNC_CONFIG_PATH.exists():
-        return
     try:
         cfg = json.loads(SYNC_CONFIG_PATH.read_text(encoding="utf-8"))
         token = cfg.get("token", "").strip()
         gist_id = cfg.get("gistId", "").strip()
         if not token or not gist_id:
-            return
+            raise RuntimeError("Missing Gist configuration")
 
         current = load_cloud_sync_state()
+        if current != snapshot:
+            raise RuntimeError("Gist изменился во время синхронизации")
         by_id = {t.get("id"): t for t in existing_tracks if t.get("id") is not None}
 
         # Сначала оставляем из текущего буфера только те треки, которых ещё нет в YTMusic
@@ -630,6 +582,10 @@ def reconcile_like_buffer_in_gist(
             if tid in disliked_ids or tid in seen_ids:
                 continue
             t_obj = by_id.get(tid)
+            if not t_obj:
+                new_like_ids.append(tid)
+                seen_ids.add(tid)
+                new_like_titles.extend(t for t in current.get("likeTitles", []) if t.get("id") == tid)
             if t_obj:
                 vid = t_obj.get("videoId", "")
                 if vid and vid in ytm_liked_vids:
@@ -662,12 +618,16 @@ def reconcile_like_buffer_in_gist(
                 })
                 added_missing += 1
 
-        rem_listened = [] if reset_wave else [
+        rem_listened = [
             x for x in current.get("waveListenedIds", []) if x not in processed_listened_ids
         ]
 
         now_iso = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        if new_like_ids == current["likeIds"] and rem_listened == current["waveListenedIds"]:
+            print("Gist без изменений")
+            return
         payload = {
+            **current,
             "updatedAt": now_iso,
             "bufferSyncedAt": now_iso,
             "likeIds": new_like_ids,
@@ -691,15 +651,40 @@ def reconcile_like_buffer_in_gist(
             method="PATCH",
         )
         with urllib.request.urlopen(req, timeout=15) as resp:
-            if resp.status in (200, 201):
-                ui_line(
-                    "✓",
-                    f"Буфер лайков сверен с YTMusic: в буфере {len(new_like_ids)} (добавлено новых без лайка в YTM: {added_missing})",
-                    _ANSI_GREEN,
-                    step="gist_sync",
-                )
-    except Exception as e:
-        ui_line("!", f"Не удалось сверить буфер в Gist ({_compact_err(e, 90)})", _ANSI_YELLOW, step="gist_sync", log_level="WARN")
+            if resp.status not in (200, 201):
+                raise RuntimeError("Gist PATCH failed")
+            if load_cloud_sync_state() != payload:
+                raise RuntimeError("Gist verification failed")
+            ui_line(
+                "✓",
+                f"Буфер лайков сверен с YTMusic: в буфере {len(new_like_ids)} (добавлено новых без лайка в YTM: {added_missing})",
+                _ANSI_GREEN,
+                step="gist_sync",
+            )
+    except Exception as exc:
+        raise RuntimeError(f"Запись или проверка Gist не завершена ({type(exc).__name__})") from None
+
+
+def confirm_publication():
+    tracks = json.loads(PLAYLIST_JSON_PATH.read_text(encoding="utf-8"))
+    for attempt in range(30):
+        try:
+            with urllib.request.urlopen(f"{PAGES_PLAYLIST}?verify={time.time_ns()}", timeout=12) as response:
+                if json.load(response) == tracks:
+                    break
+        except (OSError, ValueError):
+            pass
+        time.sleep(10)
+    else:
+        sys.exit("Pages не подтвердил публикацию. Gist сохранён без изменений.")
+    print(f"Pages подтверждён, треков {len(tracks)}")
+    if PENDING_GIST.exists():
+        snapshot = json.loads(PENDING_GIST.read_text(encoding="utf-8"))
+        validate_playlist(tracks, fetch_existing_yadisk_files(load_yadisk_token()))
+        reconcile_like_buffer_in_gist(
+            tracks, {t["videoId"] for t in tracks if t.get("inYtmLiked")},
+            set(snapshot["dislikeIds"]), set(snapshot["waveListenedIds"]), snapshot,
+        )
 
 
 # =========================================================
@@ -766,13 +751,14 @@ def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None
             "format": prof["fmt"],
             "outtmpl": out_tmpl,
             "quiet": True,
+            "logger": logging.getLogger("yt_dlp"),
             "no_warnings": True,
             "ignoreerrors": False,
             "retries": 1,
             "fragment_retries": 1,
             "concurrent_fragment_downloads": 4,
             "socket_timeout": 12,
-            "nocheckcertificate": True,
+            "nocheckcertificate": False,
             "geo_bypass": True,
             "remote_components": ["ejs:github"],
         }
@@ -795,7 +781,9 @@ def download_audio_robust(video_id: str, unavailable_ids: set[str] | None = None
             err_clean = _compact_err(e, 180)
             last_err = f"[{prof_name}] {err_clean}"
             _write_file_log("WARN", f"[{video_id}] ({track_label}) попытка {attempt} {last_err}", step="yt_dlp")
-            lower_err = err_clean.lower()
+            lower_err = str(e).lower()
+            if "not a bot" in lower_err:
+                raise RuntimeError("YouTube требует подтверждения сессии") from None
             if (
                 "video unavailable" in lower_err
                 or "this video is not available" in lower_err
@@ -878,7 +866,14 @@ def fetch_wave_200(yt: YTMusic, liked_seeds: list[str], exclude_vids: set[str]) 
     return wave_items[:WAVE_TARGET_COUNT]
 
 
+def last_track_id():
+    return int(LAST_ID_PATH.read_text(encoding="ascii").strip())
+
+
 def save_playlist_json(tracks: list[dict]):
+    highest = max(last_track_id(), max(t["id"] for t in tracks))
+    if highest > last_track_id():
+        LAST_ID_PATH.write_text(str(highest) + "\n", encoding="ascii")
     tmp_path = PLAYLIST_JSON_PATH.with_suffix(".json.tmp")
     tmp_path.write_text(
         json.dumps(tracks, ensure_ascii=False, indent=2),
@@ -941,7 +936,7 @@ def sync_partial_likes(tracks, likes, files, disliked, limit, *, complete=False,
                 track.pop("playlistOrder", None)
         changed += track != before
     known = {t["videoId"]: t for t in tracks if t.get("videoId")}
-    next_id = max((t["id"] for t in tracks), default=0) + 1
+    next_id = max({last_track_id(), *disliked, *site_likes, *(t["id"] for t in tracks)}) + 1
     updated = added = 0
     for item in likes:
         vid = item.get("videoId")
@@ -957,6 +952,9 @@ def sync_partial_likes(tracks, likes, files, disliked, limit, *, complete=False,
         if not file or not file.get("public_url") or (limit and added >= limit):
             continue
         entry = extract_track_meta(item, "playlist")
+        entry["image"] = ensure_local_cover(vid, entry["image"])
+        if not entry["image"]:
+            raise ValueError("Не удалось подготовить обложку")
         entry.update(id=next_id, inYtmLiked=True, yadiskPath=file["path"], yadiskPublicUrl=file["public_url"])
         if complete:
             entry["playlistOrder"] = order[vid]
@@ -977,8 +975,13 @@ def main():
     parser.add_argument("--skip-yt-sync", action="store_true", help="Не запрашивать новые треки из YouTube Music")
     parser.add_argument("--reset-wave", action="store_true", help="Полностью сбросить старую волну и набрать свежие треки")
     parser.add_argument("--check-likes", action="store_true")
+    parser.add_argument("--audit", action="store_true", help="Только сверить Диск, Gist, лайки и рекомендации")
     parser.add_argument("--library-only", action="store_true")
+    parser.add_argument("--confirm-publication", action="store_true")
     args = parser.parse_args()
+    if args.confirm_publication:
+        confirm_publication()
+        return
     if args.check_likes:
         try:
             items, partial = read_music_likes(get_ytmusic_client())
@@ -1006,7 +1009,8 @@ def main():
 
     try:
         yadisk_token = load_yadisk_token()
-        ensure_yadisk_folder(yadisk_token)
+        if not args.audit:
+            ensure_yadisk_folder(yadisk_token)
         existing_yadisk_files = fetch_existing_yadisk_files(yadisk_token)
         ui_line("✓", f"Яндекс Диск готов ({YADISK_ROOT_DIR}, файлов: {len(existing_yadisk_files)})", _ANSI_GREEN, step="init")
     except Exception as e:
@@ -1019,10 +1023,39 @@ def main():
         try:
             existing_tracks = json.loads(PLAYLIST_JSON_PATH.read_text(encoding="utf-8"))
         except Exception as e:
-            ui_line("!", f"Ошибка чтения {PLAYLIST_JSON_PATH} ({_compact_err(e, 100)}) — начат пустой список", _ANSI_YELLOW, step="playlist_load", log_level="WARN")
             sys.exit("Не удалось прочитать плейлист. Синхронизация отменена.")
 
-    # Проверяем источник до удаления треков и изменения облачного буфера.
+    if not existing_tracks:
+        sys.exit("Исходный плейлист пуст или отсутствует")
+    if args.audit:
+        validate_playlist(existing_tracks, existing_yadisk_files)
+        state = load_cloud_sync_state()
+        yt = get_ytmusic_client()
+        likes, partial = read_music_likes(yt)
+        if partial:
+            sys.exit("Получена только часть лайков")
+        seeds = list(dict.fromkeys(t["videoId"] for t in likes if t.get("videoId")))
+        excluded = set(seeds) | {t["videoId"] for t in existing_tracks} | load_unavailable_ids()
+        excluded.update(t.get("videoId") for t in state.get("dislikeTitles", []))
+        random.shuffle(seeds)
+        recommendations = fetch_wave_200(yt, seeds, excluded)
+        available = sum(bool(existing_yadisk_files.get(t["videoId"], {}).get("public_url")) for t in recommendations)
+        print(f"::notice::Проверено треков: {len(existing_tracks)}. Лайков YTM: {len(seeds)}, "
+              f"нет на Диске: {len(set(seeds) - existing_yadisk_files.keys())}. "
+              f"Gist: лайков {len(state['likeIds'])}, дизлайков {len(state['dislikeIds'])}.")
+        print(f"::notice::Рекомендаций: {len(recommendations)}, опубликованных файлов для них: {available}.")
+        if available < WAVE_TARGET_COUNT:
+            print("::warning::Это диагностика. Полная волна пока недоступна, изменения не вносились.")
+        return
+    if args.limit < 0 or (args.library_only and args.skip_yt_sync) or (args.reset_wave and (args.skip_yt_sync or args.covers_only or args.library_only)):
+        parser.error("Несовместимые параметры синхронизации")
+    previous_urls = {t["videoId"]: t.get("yadiskPublicUrl") for t in existing_tracks}
+    original_ids = {t["id"] for t in existing_tracks}
+    for track in existing_tracks:
+        info = existing_yadisk_files.get(track["videoId"])
+        if info and info["public_url"]:
+            track.update(yadiskPath=info["path"], yadiskPublicUrl=info["public_url"])
+
     partial_likes = False
     if not args.skip_yt_sync and not args.covers_only:
         try:
@@ -1037,22 +1070,30 @@ def main():
     try:
         cloud = load_cloud_sync_state()
     except GistAuthError:
-        if args.skip_yt_sync or args.covers_only or args.reset_wave:
+        if not args.library_only:
             raise
         cloud = load_cloud_sync_state(read_only=True)
         library_only = True
         print("::warning::Gist read-only. Syncing existing library without deleting tracks or clearing the buffer.")
 
+    if not args.skip_yt_sync and not args.covers_only and not partial_likes:
+        known_likes = {t["videoId"] for t in existing_tracks if t.get("inYtmLiked")}
+        returned = {t.get("videoId") for t in yt_liked_raw}
+        if known_likes and len(returned & known_likes) < 0.8 * len(known_likes):
+            sys.exit("Подозрительно мало прежних лайков. Синхронизация остановлена.")
     if library_only:
+        if partial_likes and not args.library_only:
+            sys.exit("Получен неполный список лайков. Полная синхронизация отменена.")
         if args.reset_wave:
             sys.exit("Cannot reset wave during library-only sync.")
         ids = {t["videoId"] for t in yt_liked_raw if t.get("videoId")}
         known = {t.get("videoId") for t in existing_tracks}
         print(f"::notice::Likes={len(ids)} matched={len(ids & known)} missing={len(ids - known)} partial={partial_likes}")
-        if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files,
+        sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files,
                               set(cloud["dislikeIds"]), args.limit, complete=not partial_likes,
-                              site_likes=set(cloud["likeIds"])):
-            save_playlist_json(existing_tracks)
+                              site_likes=set(cloud["likeIds"]))
+        verify_changes(existing_tracks, existing_yadisk_files, previous_urls)
+        save_playlist_json(existing_tracks)
         print("::notice::Library sync complete. Gist buffer preserved.")
         return
 
@@ -1061,55 +1102,27 @@ def main():
         liked_ids = set(cloud.get("likeIds", []))
         wave_listened_ids = set(cloud.get("waveListenedIds", []))
 
-        disliked_vids = set()
+        if args.covers_only or args.skip_yt_sync:
+            disliked_ids = liked_ids = wave_listened_ids = set()
+        liked_vids_now = {t.get("videoId") for t in yt_liked_raw} if not (args.covers_only or args.skip_yt_sync) else set()
+        disliked_vids = {t["videoId"] for t in cloud.get("dislikeTitles", [])
+                         if t.get("id") in disliked_ids and t.get("videoId")}
         cleaned_tracks = []
-        removed_count = 0
-        for t in existing_tracks:
-            if "source" not in t:
-                t["source"] = "playlist"
-            if "liked" not in t:
-                t["liked"] = t["source"] == "playlist"
-
-            tid = t.get("id")
-            vid = t.get("videoId", "")
-            is_liked = (tid in liked_ids) or bool(t.get("liked")) or (t.get("source") == "playlist")
-            is_listened_wave = (t.get("source") == "wave") and (tid in wave_listened_ids)
-
-            if tid in disliked_ids or (is_listened_wave and not is_liked):
-                removed_count += 1
-                if vid:
-                    disliked_vids.add(vid)
-                    delete_local_cover(vid)
-                if t.get("yadiskPath"):
-                    delete_from_yadisk(yadisk_token, t["yadiskPath"])
-                reason = "дизлайк" if tid in disliked_ids else "прослушан в волне"
-                _write_file_log("INFO", f"Удалён трек ({reason}): {t.get('title')} [{vid}]", step="cleanup")
+        for track in existing_tracks:
+            tid, vid = track["id"], track["videoId"]
+            if tid in disliked_ids or vid in disliked_vids:
+                disliked_vids.add(vid)
                 continue
-
-            if tid in liked_ids:
-                t["liked"] = True
-                t["source"] = "playlist"
-            cleaned_tracks.append(t)
-
+            if tid in liked_ids or vid in liked_vids_now:
+                track.update(liked=True, source="playlist")
+            if track.get("source") == "wave" and tid in wave_listened_ids and not track.get("liked"):
+                disliked_vids.add(vid)
+                continue
+            cleaned_tracks.append(track)
         existing_tracks = cleaned_tracks
-        if removed_count > 0:
-            ui_line("•", f"Очищено по буферу/волне: {removed_count} трек(ов)", _ANSI_DIM, step="cleanup")
-
         unavailable_ids = load_unavailable_ids()
-        before_bl = len(existing_tracks)
-        kept_tracks = []
-        for t in existing_tracks:
-            vid_t = t.get("videoId", "")
-            if vid_t and vid_t in unavailable_ids and not t.get("yadiskPublicUrl"):
-                delete_local_cover(vid_t)
-                continue
-            kept_tracks.append(t)
-        if len(kept_tracks) < before_bl:
-            ui_line("•", f"Удалено нерабочих треков по чёрному списку: {before_bl - len(kept_tracks)}", _ANSI_DIM, step="cleanup")
-        existing_tracks = kept_tracks
-
         by_vid = {t.get("videoId"): t for t in existing_tracks if t.get("videoId")}
-        next_numeric_id = max((t.get("id", 0) for t in existing_tracks), default=0) + 1
+        next_numeric_id = max(original_ids | liked_ids | disliked_ids | wave_listened_ids | {last_track_id()}) + 1
 
         # 3. Локальные обложки 512x512 WebP в covers/ (параллельно)
         ui_section("Обложки (512×512 WebP)")
@@ -1122,7 +1135,6 @@ def main():
             ui_line("✓", f"Все обложки на месте ({len(existing_tracks)} треков)", _ANSI_GREEN, step="covers")
         else:
             completed_c = 0
-            saved_c = 0
 
             def _cover_one(t_item):
                 vid_c = t_item["videoId"]
@@ -1138,21 +1150,14 @@ def main():
                         if rel:
                             t_item["image"] = rel
                             stats["covers_ok"] += 1
-                            saved_c += 1
-                            if saved_c >= 25:
-                                save_playlist_json(existing_tracks)
-                                saved_c = 0
                         ui_progress("Обложки", completed_c, len(covers_missing), _format_track_name(t_item, 32))
 
             ui_clear_inline()
-            existing_tracks = [
-                t for t in existing_tracks
-                if not (t.get("videoId") in unavailable_ids and not t.get("yadiskPublicUrl"))
-            ]
-            save_playlist_json(existing_tracks)
             ui_line("✓", f"Обложки готовы: скачано/сжато {stats['covers_ok']} шт.", _ANSI_GREEN, step="covers")
 
         if args.covers_only:
+            verify_changes(existing_tracks, existing_yadisk_files, previous_urls)
+            save_playlist_json(existing_tracks)
             elapsed = time.time() - start_ts
             ui_section("Итог")
             ui_line("✓", f"Режим --covers-only завершён за {elapsed:.1f} с", _ANSI_GREEN, step="summary")
@@ -1169,7 +1174,6 @@ def main():
             ui_section(f"Миграция аудио на Яндекс Диск ({len(batch_migrate)} треков, потоков: {workers})")
 
             completed_m = 0
-            saved_batch = 0
 
             def _migrate_one(t_item):
                 vid_m = t_item["videoId"]
@@ -1222,7 +1226,6 @@ def main():
                             t_item.pop("driveId", None)
                             t_item.pop("audioUrl", None)
                             stats["migrated_linked"] += 1
-                            saved_batch += 1
                             ui_progress("Миграция", completed_m, len(batch_migrate), f"связан: {name_m}")
                         elif kind == "uploaded":
                             t_item["yadiskPath"] = r_path
@@ -1232,7 +1235,6 @@ def main():
                             existing_yadisk_files[vid_m] = {"path": r_path, "public_url": p_url}
                             audio_ops_done += 1
                             stats["migrated_ok"] += 1
-                            saved_batch += 1
                             ui_progress("Миграция", completed_m, len(batch_migrate), f"✓ {name_m}")
                         elif kind == "fail_up":
                             stats["errors"] += 1
@@ -1241,15 +1243,10 @@ def main():
                             stats["errors"] += 1
                             ui_progress("Миграция", completed_m, len(batch_migrate), f"пропуск: {name_m}")
 
-                        if saved_batch >= 5:
-                            save_playlist_json(existing_tracks)
-                            saved_batch = 0
-
             ui_clear_inline()
-            save_playlist_json(existing_tracks)
 
         # 5. Синхронизация новых треков из YouTube Music (параллельно)
-        if not args.skip_yt_sync and (args.limit == 0 or audio_ops_done < args.limit):
+        if not args.skip_yt_sync:
             ui_section("Синхронизация с YouTube Music")
             try:
                 liked_metas = []
@@ -1278,14 +1275,11 @@ def main():
                             vid_w = t_w.get("videoId", "")
                             if vid_w:
                                 dropped_wave_vids.add(vid_w)
-                                delete_local_cover(vid_w)
-                            if t_w.get("yadiskPath"):
-                                delete_from_yadisk(yadisk_token, t_w["yadiskPath"])
                             continue
                         kept_non_wave.append(t_w)
                     existing_tracks = kept_non_wave
                     by_vid = {t.get("videoId"): t for t in existing_tracks if t.get("videoId")}
-                    ui_line("✓", f"Волна сброшена: удалено старых wave-треков {len(dropped_wave_vids)}", _ANSI_GREEN, step="yt_sync")
+                    ui_line("✓", f"План замены волны, старых треков {len(dropped_wave_vids)}", _ANSI_GREEN, step="yt_sync")
 
                 current_wave_total = [t for t in existing_tracks if t.get("source") == "wave"]
                 need_wave = max(0, WAVE_TARGET_COUNT - len(current_wave_total))
@@ -1300,7 +1294,10 @@ def main():
                 ui_clear_inline()
                 ui_line("✓", f"YTMusic: лайков {len(liked_metas)}, новых в волну {len(wave_metas)}", _ANSI_GREEN, step="yt_sync")
 
+                if need_wave and not wave_metas:
+                    sys.exit("YouTube Music не вернул рекомендации. Плейлист сохранён.")
                 to_process = []
+                planned = set()
                 for meta in (liked_metas + wave_metas):
                     vid_m = meta["videoId"]
                     if vid_m in by_vid:
@@ -1310,13 +1307,15 @@ def main():
                             by_vid[vid_m]["inYtmLiked"] = True
                             by_vid[vid_m]["playlistOrder"] = meta.get("playlistOrder")
                         by_vid[vid_m]["moods"] = ["Весёлая"]
-                    elif vid_m not in unavailable_ids:
+                    elif vid_m not in planned and (vid_m in existing_yadisk_files or vid_m not in unavailable_ids):
+                        planned.add(vid_m)
                         to_process.append(meta)
 
                 remaining_quota = (args.limit - audio_ops_done) if args.limit > 0 else len(to_process)
+                if args.reset_wave and (len(wave_metas) < need_wave or remaining_quota < len(to_process)):
+                    sys.exit(f"Для сброса нужны {need_wave} рекомендаций и лимит минимум {len(to_process)}. Плейлист сохранён.")
                 if remaining_quota > 0 and to_process:
                     batch_new = to_process[:remaining_quota]
-                    saved_batch = 0
                     completed_n = 0
 
                     def _fetch_new_one(m_item):
@@ -1325,6 +1324,12 @@ def main():
                         with io_lock:
                             is_unavail = vid_n in unavailable_ids
 
+                        info = existing_yadisk_files.get(vid_n)
+                        if info:
+                            if not info["public_url"]:
+                                raise ValueError("Файл на Диске не опубликован")
+                            cover = ensure_local_cover(vid_n, m_item.get("image", ""))
+                            return ("uploaded", m_item, vid_n, name_n, info["path"], info["public_url"], cover, False, None)
                         if is_unavail:
                             return ("skip_unavail", m_item, vid_n, name_n, "", "", "", False, None)
 
@@ -1356,6 +1361,8 @@ def main():
                                     save_unavailable_ids(unavailable_ids)
 
                                 if kind == "uploaded":
+                                    if not cov_p:
+                                        raise ValueError("Не удалось подготовить обложку")
                                     new_entry = {
                                         "id": next_numeric_id,
                                         "videoId": vid_n,
@@ -1379,7 +1386,6 @@ def main():
                                     stats["new_ok"] += 1
                                     if cov_p:
                                         stats["covers_ok"] += 1
-                                    saved_batch += 1
                                     ui_progress("YTMusic", completed_n, len(batch_new), f"✓ {name_n}")
                                 elif kind == "fail_up":
                                     stats["errors"] += 1
@@ -1388,33 +1394,22 @@ def main():
                                     stats["errors"] += 1
                                     ui_progress("YTMusic", completed_n, len(batch_new), f"пропуск: {name_n}")
 
-                                if saved_batch >= 5:
-                                    save_playlist_json(existing_tracks)
-                                    saved_batch = 0
-
                     ui_clear_inline()
                     if stats["new_ok"] == 0:
                         sys.exit(f"Не удалось добавить ни одного из {len(batch_new)} треков. Проверьте этапы скачивания аудио и загрузки на Яндекс Диск.")
             except Exception as e:
+                if str(e) == "YouTube требует подтверждения сессии":
+                    sys.exit("YouTube требует подтверждения сессии. Плейлист сохранён.")
                 sys.exit(f"Ошибка обработки треков YouTube Music ({type(e).__name__})")
 
-        if not args.skip_yt_sync and "ytm_liked_vids_set" in locals():
-            reconcile_like_buffer_in_gist(
-                existing_tracks,
-                ytm_liked_vids_set,
-                disliked_ids,
-                wave_listened_ids,
-                reset_wave=args.reset_wave,
-            )
-        else:
-            clear_cloud_sync_buffer(set(), set(), wave_listened_ids)
-
+        if stats["errors"]:
+            sys.exit("Есть ошибки подготовки аудио. Исходный плейлист сохранён.")
+        verify_changes(existing_tracks, fetch_existing_yadisk_files(yadisk_token), previous_urls, reset=args.reset_wave)
+        if os.getenv("GITHUB_ACTIONS") == "true" and not args.skip_yt_sync:
+            PENDING_GIST.write_text(json.dumps(cloud), encoding="utf-8")
+        save_playlist_json(existing_tracks)
     except KeyboardInterrupt:
-        ui_line("!", "Остановлено пользователем (Ctrl+C) — сохраняю прогресс...", _ANSI_YELLOW, step="interrupt", log_level="INFO")
-    finally:
-        if existing_tracks:
-            save_playlist_json(existing_tracks)
-        shutil.rmtree(TEMP_AUDIO_DIR, ignore_errors=True)
+        sys.exit("Синхронизация прервана, незавершённые изменения не публикуются.")
 
     elapsed = time.time() - start_ts
     migrated_count = sum(1 for t in existing_tracks if t.get("yadiskPublicUrl"))
@@ -1428,4 +1423,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        sys.exit(f"Синхронизация остановлена ({type(error).__name__})")
