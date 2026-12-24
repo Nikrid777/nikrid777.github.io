@@ -450,6 +450,67 @@ def _extract_client_creds(path: Path) -> tuple[str, str]:
 YT_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
 
 
+def google_request_with_retry(request):
+    import requests
+    for attempt in range(4):
+        try:
+            return request()
+        except requests.exceptions.SSLError as exc:
+            if "CERTIFICATE_VERIFY_FAILED" in str(exc):
+                print("Google: ошибка проверки сертификата.")
+                raise
+            if attempt == 3:
+                raise
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            if attempt == 3:
+                raise
+        print(f"Обрыв связи с Google. Повтор {attempt + 1} из 3.", flush=True)
+        time.sleep(2 ** attempt)
+
+
+def youtube_music_videos(access_token):
+    """Only import Music videos. The Data API does not expose the full YTM library."""
+    import requests
+    with requests.Session() as session:
+        return _read_music_pages(session, access_token)
+
+
+def _read_music_pages(session, access_token):
+    params = {"part": "snippet,contentDetails", "myRating": "like", "maxResults": 50,
+              "fields": "nextPageToken,items(id,snippet(title,channelTitle,categoryId,thumbnails/high/url),contentDetails/duration)"}
+    tracks = {}
+    for _ in range(20):
+        response = google_request_with_retry(lambda: session.get("https://www.googleapis.com/youtube/v3/videos",
+                                params=params, headers={"Authorization": "Bearer " + access_token},
+                                timeout=25, allow_redirects=False))
+        if response.status_code != 200:
+            print(f"YouTube Data API HTTP {response.status_code}")
+            if response.status_code == 403 and "accessNotConfigured" in response.text:
+                print("Включи YouTube Data API v3 в проекте Google Cloud.")
+            response.raise_for_status()
+            raise RuntimeError("Unexpected redirect")
+        data = response.json()
+        for item in data["items"]:
+            info = item["snippet"]
+            if info.get("categoryId") != "10":
+                continue
+            duration = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", item["contentDetails"]["duration"])
+            if not duration:
+                continue
+            h, m, s = [int(v or 0) for v in duration.groups()]
+            if not (h or m or s):
+                continue
+            tracks[item["id"]] = dict(videoId=item["id"], title=info["title"],
+                artists=[{"name": info["channelTitle"]}], duration=f"{h * 60 + m}:{s:02}",
+                thumbnails=[info.get("thumbnails", {}).get("high", {})])
+        if not data.get("nextPageToken"):
+            break
+        params["pageToken"] = data["nextPageToken"]
+    if not tracks:
+        raise ValueError("No liked music videos")
+    return list(tracks.values())
+
+
 def music_oauth_client(config: dict) -> YTMusic:
     required = ("client_id", "client_secret", "refresh_token")
     if not isinstance(config, dict) or not all(
@@ -457,7 +518,7 @@ def music_oauth_client(config: dict) -> YTMusic:
     ):
         raise ValueError("Incomplete YTM_OAUTH")
     credentials = OAuthCredentials(client_id=config["client_id"], client_secret=config["client_secret"])
-    fresh = credentials.refresh_token(config["refresh_token"])
+    fresh = google_request_with_retry(lambda: credentials.refresh_token(config["refresh_token"]))
     if not fresh.get("access_token"):
         if fresh.get("error") == "invalid_grant":
             raise PermissionError("Google OAuth grant expired or revoked")
@@ -465,7 +526,10 @@ def music_oauth_client(config: dict) -> YTMusic:
     auth = dict(access_token=fresh["access_token"], refresh_token=config["refresh_token"],
                 expires_in=int(fresh["expires_in"]), expires_at=int(time.time()) + int(fresh["expires_in"]),
                 token_type="Bearer", scope=fresh.get("scope", YT_SCOPE))
-    return YTMusic(auth, oauth_credentials=credentials)
+    yt = YTMusic(auth, oauth_credentials=credentials)
+    if config.get("music_video_fallback") is True:
+        yt.radio_music_videos = lambda: youtube_music_videos(fresh["access_token"])
+    return yt
 
 
 def get_ytmusic_client() -> YTMusic:
@@ -906,6 +970,18 @@ def _format_track_name(track: dict, max_len: int = 40) -> str:
 
 def read_music_likes(yt):
     try:
+        return read_ytmusic_library(yt)
+    except Exception as exc:
+        status = re.search(r"HTTP (\d{3})", str(exc))
+        print("YouTube Music:", type(exc).__name__, status.group() if status else "")
+        if not hasattr(yt, "radio_music_videos"):
+            raise
+        print("::warning::Доступны только музыкальные видео из лайков YouTube.")
+        return yt.radio_music_videos(), True
+
+
+def read_ytmusic_library(yt):
+    try:
         tracks = yt.get_liked_songs(limit=1000)["tracks"]
     except Exception as exc:
         if "twoColumnBrowseResultsRenderer" not in str(exc):
@@ -922,6 +998,33 @@ def read_music_likes(yt):
     return tracks, False
 
 
+def sync_partial_likes(tracks, likes, files, disliked, limit):
+    known = {t["videoId"]: t for t in tracks if t.get("videoId")}
+    next_id = max((t["id"] for t in tracks), default=0) + 1
+    updated = added = 0
+    for item in likes:
+        vid = item.get("videoId")
+        if not vid:
+            continue
+        if vid in known:
+            t = known[vid]
+            if t["id"] not in disliked and not (t.get("inYtmLiked") and t.get("liked") and t.get("source") == "playlist"):
+                t.update(inYtmLiked=True, liked=True, source="playlist")
+                updated += 1
+            continue
+        file = files.get(vid)
+        if not file or not file.get("public_url") or (limit and added >= limit):
+            continue
+        entry = extract_track_meta(item, "playlist")
+        entry.update(id=next_id, inYtmLiked=True, yadiskPath=file["path"], yadiskPublicUrl=file["public_url"])
+        tracks.append(entry)
+        known[vid] = entry
+        next_id += 1
+        added += 1
+    print(f"Обновлено лайков: {updated}, добавлено с Яндекс Диска: {added}.")
+    return updated + added
+
+
 def main():
     parser = argparse.ArgumentParser(description="Nikrid Radio Sync (Яндекс Диск + обложки 512x512 WebP)")
     parser.add_argument("--limit", type=int, default=0, help="Ограничить число скачиваемых/мигрируемых аудио за запуск (например --limit 50)")
@@ -929,7 +1032,18 @@ def main():
     parser.add_argument("--covers-only", action="store_true", help="Скачать/сжать только локальные обложки 512x512 в covers/")
     parser.add_argument("--skip-yt-sync", action="store_true", help="Не запрашивать новые треки из YouTube Music")
     parser.add_argument("--reset-wave", action="store_true", help="Полностью сбросить старую волну и набрать свежие треки")
+    parser.add_argument("--check-likes", action="store_true")
     args = parser.parse_args()
+    if args.check_likes:
+        try:
+            items, partial = read_music_likes(get_ytmusic_client())
+            current = json.loads(PLAYLIST_JSON_PATH.read_text(encoding="utf-8"))
+            known = {t.get("videoId") for t in current}
+            ids = {t["videoId"] for t in items if t.get("videoId")}
+            print(f"Likes={len(ids)} matched={len(ids & known)} missing={len(ids - known)} partial={partial}")
+        except Exception as exc:
+            sys.exit(f"Check failed: {type(exc).__name__}")
+        return
 
     workers = max(1, min(10, args.workers))
     start_ts = time.time()
@@ -961,7 +1075,7 @@ def main():
             existing_tracks = json.loads(PLAYLIST_JSON_PATH.read_text(encoding="utf-8"))
         except Exception as e:
             ui_line("!", f"Ошибка чтения {PLAYLIST_JSON_PATH} ({_compact_err(e, 100)}) — начат пустой список", _ANSI_YELLOW, step="playlist_load", log_level="WARN")
-            existing_tracks = []
+            sys.exit("Не удалось прочитать плейлист. Синхронизация отменена.")
 
     # Проверяем источник до удаления треков и изменения облачного буфера.
     partial_likes = False
@@ -974,10 +1088,16 @@ def main():
             reason = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
             sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и настройки авторизации. Плейлист сохранён без изменений.")
 
-    try:
-        # 2. Подтягиваем облачный буфер лайков/дизлайков/прослушиваний
-        if partial_likes and args.reset_wave:
+    if partial_likes:
+        if args.reset_wave:
             sys.exit("Для сброса волны нужен полный список лайков.")
+        disliked_ids = set(load_cloud_sync_state().get("dislikeIds", []))
+        if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files, disliked_ids, args.limit):
+            save_playlist_json(existing_tracks)
+        print("::warning::Неполные лайки. Старые треки и буфер Gist сохранены.")
+        return
+
+    try:
         cloud = load_cloud_sync_state()
         disliked_ids = set(cloud.get("dislikeIds", []))
         liked_ids = set(cloud.get("likeIds", []))
@@ -997,9 +1117,7 @@ def main():
             is_liked = (tid in liked_ids) or bool(t.get("liked")) or (t.get("source") == "playlist")
             is_listened_wave = (t.get("source") == "wave") and (tid in wave_listened_ids)
 
-            if partial_likes and tid in disliked_ids and vid:
-                disliked_vids.add(vid)
-            if not partial_likes and (tid in disliked_ids or (is_listened_wave and not is_liked)):
+            if tid in disliked_ids or (is_listened_wave and not is_liked):
                 removed_count += 1
                 if vid:
                     disliked_vids.add(vid)
@@ -1191,7 +1309,7 @@ def main():
                     vid_ex = t_ex.get("videoId", "")
                     if vid_ex in ytm_liked_vids_set:
                         t_ex["inYtmLiked"] = True
-                    elif not partial_likes:
+                    else:
                         t_ex["inYtmLiked"] = False
 
                 dropped_wave_vids = set()
@@ -1232,8 +1350,7 @@ def main():
                             by_vid[vid_m]["source"] = "playlist"
                             by_vid[vid_m]["liked"] = True
                             by_vid[vid_m]["inYtmLiked"] = True
-                            if not partial_likes:
-                                by_vid[vid_m]["playlistOrder"] = meta.get("playlistOrder")
+                            by_vid[vid_m]["playlistOrder"] = meta.get("playlistOrder")
                         by_vid[vid_m]["moods"] = ["Весёлая"]
                     elif vid_m not in unavailable_ids:
                         to_process.append(meta)
@@ -1323,9 +1440,7 @@ def main():
             except Exception as e:
                 sys.exit(f"Ошибка обработки треков YouTube Music ({type(e).__name__})")
 
-        if partial_likes:
-            print("::warning::Получены только лайки из библиотеки песен. Буфер Gist оставлен без изменений.")
-        elif not args.skip_yt_sync and "ytm_liked_vids_set" in locals():
+        if not args.skip_yt_sync and "ytm_liked_vids_set" in locals():
             reconcile_like_buffer_in_gist(
                 existing_tracks,
                 ytm_liked_vids_set,

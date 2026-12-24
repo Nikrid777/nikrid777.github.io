@@ -6,6 +6,10 @@ on:
     - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
+      check_likes:
+        description: 'Только проверить лайки без изменения плейлиста'
+        type: boolean
+        default: false
       limit:
         description: 'Лимит треков за запуск (0 = без лимита, рекомендуемо 40-60 для старта)'
         required: false
@@ -47,6 +51,7 @@ jobs:
           pip install -U "yt-dlp[default]" ytmusicapi==1.12.4 Pillow
 
       - name: Подготовить секретные файлы
+        if: inputs.check_likes != true
         env:
           YADISK_TOKEN: ${{ secrets.YADISK_TOKEN }}
           SYNC_CONFIG: ${{ secrets.SYNC_CONFIG }}
@@ -69,6 +74,10 @@ jobs:
           INPUT_SKIP_YT: ${{ github.event.inputs.skip_yt_sync }}
           INPUT_RESET_WAVE: ${{ github.event.inputs.reset_wave }}
         run: |
+          if [ "${{ inputs.check_likes }}" = "true" ]; then
+            python core.py --check-likes
+            exit 0
+          fi
           ARGS="--workers 5"
           LIMIT="${INPUT_LIMIT:-50}"
           if [ "$LIMIT" != "0" ]; then
@@ -88,6 +97,7 @@ jobs:
           rm -f yadisk_token.txt sync_config.json browser.json cookies.txt failed_tracks.log
 
       - name: Запушить обновлённый playlist.json и обложки
+        if: inputs.check_likes != true
         run: |
           git config user.name "Nikrid Radio Bot"
           git config user.email "actions@github.com"
