@@ -1021,7 +1021,7 @@ def sync_partial_likes(tracks, likes, files, disliked, limit):
         known[vid] = entry
         next_id += 1
         added += 1
-    print(f"Обновлено лайков: {updated}, добавлено с Яндекс Диска: {added}.")
+    print(f"::notice::Обновлено лайков: {updated}, добавлено с Яндекс Диска: {added}.")
     return updated + added
 
 
@@ -1033,6 +1033,7 @@ def main():
     parser.add_argument("--skip-yt-sync", action="store_true", help="Не запрашивать новые треки из YouTube Music")
     parser.add_argument("--reset-wave", action="store_true", help="Полностью сбросить старую волну и набрать свежие треки")
     parser.add_argument("--check-likes", action="store_true")
+    parser.add_argument("--library-only", action="store_true")
     args = parser.parse_args()
     if args.check_likes:
         try:
@@ -1088,13 +1089,16 @@ def main():
             reason = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
             sys.exit(f"YouTube Music: не удалось получить лайки ({reason}). Проверьте доступ к библиотеке и настройки авторизации. Плейлист сохранён без изменений.")
 
-    if partial_likes:
+    if partial_likes or (args.library_only and not args.skip_yt_sync and not args.covers_only):
         if args.reset_wave:
             sys.exit("Для сброса волны нужен полный список лайков.")
+        ids = {t["videoId"] for t in yt_liked_raw if t.get("videoId")}
+        known = {t.get("videoId") for t in existing_tracks}
+        print(f"::notice::Likes={len(ids)} matched={len(ids & known)} missing={len(ids - known)} partial={partial_likes}")
         disliked_ids = set(load_cloud_sync_state().get("dislikeIds", []))
         if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files, disliked_ids, args.limit):
             save_playlist_json(existing_tracks)
-        print("::warning::Неполные лайки. Старые треки и буфер Gist сохранены.")
+        print("::notice::Старые треки и буфер Gist сохранены.")
         return
 
     try:

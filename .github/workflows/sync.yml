@@ -6,6 +6,10 @@ on:
     - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
+      library_only:
+        description: 'Обновить лайки и добавить только уже опубликованные файлы Яндекс Диска'
+        type: boolean
+        default: false
       check_likes:
         description: 'Только проверить лайки без изменения плейлиста'
         type: boolean
@@ -79,6 +83,9 @@ jobs:
             exit 0
           fi
           ARGS="--workers 5"
+          if [ "${{ inputs.library_only }}" = "true" ]; then
+            ARGS="$ARGS --library-only"
+          fi
           LIMIT="${INPUT_LIMIT:-50}"
           if [ "$LIMIT" != "0" ]; then
             ARGS="$ARGS --limit $LIMIT"
