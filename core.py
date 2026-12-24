@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 import yt_dlp
+import requests
 from ytmusicapi import YTMusic, OAuthCredentials
 from PIL import Image, ImageOps
 
@@ -990,6 +991,54 @@ def session_file_status(path):
     return "все записи YouTube истекли" if found else "записи YouTube не найдены"
 
 
+def account_status(cookie=""):
+    """Проверяем только страницу аккаунта, без перехода по редиректам."""
+    try:
+        response = requests.get(
+            "https://www.youtube.com/account",
+            headers={"Cookie": cookie} if cookie else {},
+            allow_redirects=False, timeout=12,
+        )
+        location = response.headers.get("Location", "")
+        if response.is_redirect and location.startswith((
+            "https://accounts.google.com/", "https://www.youtube.com/signin", "/signin",
+        )):
+            return "login_required"
+        if response.status_code == 200:
+            flags = set(re.findall(r'"LOGGED_IN"\s*:\s*(true|false)', response.text))
+            if flags == {"true"}:
+                return "signed_in"
+            if flags == {"false"}:
+                return "login_required"
+    except (requests.RequestException, ValueError, UnicodeError):
+        pass
+    return "unknown"
+
+
+def audit_account_sessions():
+    try:
+        headers = json.loads(BROWSER_JSON_PATH.read_text(encoding="utf-8-sig"))
+        browser = next((v for k, v in headers.items() if k.lower() == "cookie"), "")
+        rows = Path("cookies.txt").read_text(encoding="utf-8-sig").splitlines()
+        values = []
+        for line in rows:
+            row = line.removeprefix("#HttpOnly_").split("\t")
+            if len(row) != 7 or row[0].lower() not in (".youtube.com", "www.youtube.com", ".www.youtube.com", "youtube.com"):
+                continue
+            if row[2] != "/" or not row[4].isdigit() or (int(row[4]) and int(row[4]) <= time.time()):
+                continue
+            values.append(row[5] + "=" + row[6])
+    except (OSError, ValueError, AttributeError):
+        print("::warning::Не удалось прочитать данные сессий для проверки входа.")
+        return
+    control = account_status()
+    first = account_status(browser) if browser else "missing"
+    second = account_status("; ".join(values)) if values else "missing"
+    print(f"::notice::Account check: control={control}, BROWSER_JSON={first}, COOKIES_TXT={second}")
+    if second == "login_required":
+        print("::warning::Для COOKIES_TXT YouTube запросил вход на странице аккаунта.")
+
+
 def plan_batch(items, files, limit, used, *, reset=False):
     # Привязка готового файла не расходует лимит аудиоопераций.
     remaining = max(0, limit - used) if limit else len(items)
@@ -1075,6 +1124,7 @@ def main():
         sys.exit("Исходный плейлист пуст или отсутствует")
     if args.audit:
         print("::notice::Проверка cookies.txt — " + session_file_status(Path("cookies.txt")))
+        audit_account_sessions()
         validate_playlist(existing_tracks, existing_yadisk_files)
         state = load_cloud_sync_state()
         yt = get_ytmusic_client()

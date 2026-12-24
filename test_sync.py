@@ -104,6 +104,20 @@ class SafetyTests(unittest.TestCase):
 
 
 class PlanningTests(unittest.TestCase):
+    @patch("core.requests.get")
+    def test_account_check(self, get):
+        response = get.return_value
+        response.is_redirect = True
+        response.headers = {"Location": "https://accounts.google.com/ServiceLogin"}
+        self.assertEqual(core.account_status("fixture"), "login_required")
+        self.assertFalse(get.call_args.kwargs["allow_redirects"])
+        response.is_redirect = False
+        response.status_code = 200
+        response.text = '{"LOGGED_IN":true}'
+        self.assertEqual(core.account_status("fixture"), "signed_in")
+        response.status_code = 403
+        self.assertEqual(core.account_status("fixture"), "unknown")
+
     def test_full_library_wave_and_likes(self):
         wave = [dict(videoId=str(i), source="wave") for i in range(200)]
         likes = [dict(videoId=f"like{i}", source="playlist") for i in range(20)]
