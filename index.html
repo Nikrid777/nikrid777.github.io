@@ -926,17 +926,11 @@
       }, { passive: true });
     }
 
-    const _TK_PARTS = ['Z2hwX2dtODUz', 'anpoek5qeXBx', 'RkN1bXZic2dC', 'dUU3Ym4xVzNZ', 'MUVsWQ=='];
-    function getDefaultSyncToken() {
-      try { return atob(_TK_PARTS.join('')); } catch (e) { return ''; }
-    }
-
     let rawRemoteSyncCache = null;
 
     function getSyncConfig() {
       let cfg = {};
       try { cfg = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}'); } catch (e) { cfg = {}; }
-      if (!cfg.token) cfg.token = getDefaultSyncToken();
       return cfg;
     }
 

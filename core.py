@@ -577,10 +577,8 @@ def load_cloud_sync_state() -> dict:
         except Exception:
             pass
 
-    empty = {"likeIds": [], "dislikeIds": [], "waveListenedIds": [], "dislikeTitles": []}
     if not token:
-        ui_line("!", f"Токен Gist не найден в {SYNC_CONFIG_PATH} — буфер пропущен", _ANSI_YELLOW, step="gist_sync", log_level="WARN")
-        return empty
+        raise RuntimeError("SYNC_CONFIG: missing Gist token")
 
     try:
         if not gist_id:
@@ -604,7 +602,7 @@ def load_cloud_sync_state() -> dict:
                         break
 
         if not gist_id:
-            return empty
+            raise ValueError("Missing Gist ID")
 
         req = urllib.request.Request(
             f"https://api.github.com/gists/{gist_id}",
@@ -616,11 +614,18 @@ def load_cloud_sync_state() -> dict:
         )
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            content = data.get("files", {}).get("nikrid_sync.json", {}).get("content", "{}")
-            return json.loads(content)
-    except Exception as e:
-        ui_line("!", f"Gist не прочитан ({_compact_err(e, 90)}) — продолжаю с локальными данными", _ANSI_YELLOW, step="gist_sync", log_level="WARN")
-        return empty
+            file = data["files"]["nikrid_sync.json"]
+            if file.get("truncated"):
+                raise ValueError("Truncated Gist")
+            state = json.loads(file["content"])
+            if not isinstance(state, dict) or not all(
+                isinstance(state.get(k), list) for k in ("likeIds", "dislikeIds", "waveListenedIds")
+            ):
+                raise ValueError("Invalid Gist data")
+            return state
+    except Exception as exc:
+        code = exc.code if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        raise RuntimeError(f"Gist unavailable ({code}). Check SYNC_CONFIG.") from None
 
 
 def clear_cloud_sync_buffer(processed_like_ids: set, processed_dislike_ids: set, processed_listened_ids: set):
@@ -974,6 +979,8 @@ def read_music_likes(yt):
     except Exception as exc:
         status = re.search(r"HTTP (\d{3})", str(exc))
         print("YouTube Music:", type(exc).__name__, status.group() if status else "")
+        if "insufficient authentication scopes" in str(exc).lower():
+            print("::warning::YouTube Music: insufficient authentication scopes")
         if not hasattr(yt, "radio_music_videos"):
             raise
         print("::warning::Доступны только музыкальные видео из лайков YouTube.")
@@ -1095,7 +1102,11 @@ def main():
         ids = {t["videoId"] for t in yt_liked_raw if t.get("videoId")}
         known = {t.get("videoId") for t in existing_tracks}
         print(f"::notice::Likes={len(ids)} matched={len(ids & known)} missing={len(ids - known)} partial={partial_likes}")
-        disliked_ids = set(load_cloud_sync_state().get("dislikeIds", []))
+        try:
+            disliked_ids = set(load_cloud_sync_state().get("dislikeIds", []))
+        except RuntimeError as exc:
+            print(f"::warning::{exc} ????????? ?????????, ????? ????????? ????????.")
+            return
         if sync_partial_likes(existing_tracks, yt_liked_raw, existing_yadisk_files, disliked_ids, args.limit):
             save_playlist_json(existing_tracks)
         print("::notice::Старые треки и буфер Gist сохранены.")
